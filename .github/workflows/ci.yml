@@ -22,5 +22,11 @@ jobs:
       - name: Instalar Python y dependencias
         run: uv sync --locked --all-extras --dev
 
+      - name: Comprobar Ruff
+        run: uv run ruff check .
+
+      - name: Comprobar formato Ruff
+        run: uv run ruff format --check .
+
       - name: Ejecutar tests
         run: uv run pytest
