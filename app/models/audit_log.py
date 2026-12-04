@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
@@ -64,25 +66,24 @@ class AuditLog(Base):
         nullable=False,
     )
 
-    user: Mapped["User | None"] = relationship(
+    user: Mapped[User | None] = relationship(
         back_populates="audit_logs",
     )
 
     __table_args__ = (
-            CheckConstraint(
-                "length(action) >= 3",
-                name="check_audit_log_action_min_length",
-            ),
-            CheckConstraint(
-                "length(entity) >= 1",
-                name="check_audit_log_entity_min_length",
-            ),
-            CheckConstraint(
-                "length(entity_id) >= 1",
-                name="check_audit_log_entity_id_min_length",
-            ),
-        )
-    
+        CheckConstraint(
+            "length(action) >= 3",
+            name="check_audit_log_action_min_length",
+        ),
+        CheckConstraint(
+            "length(entity) >= 1",
+            name="check_audit_log_entity_min_length",
+        ),
+        CheckConstraint(
+            "length(entity_id) >= 1",
+            name="check_audit_log_entity_id_min_length",
+        ),
+    )
 
     def __repr__(self) -> str:
         return (

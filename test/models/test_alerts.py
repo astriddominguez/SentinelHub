@@ -1,4 +1,3 @@
-
 import uuid
 
 import pytest
@@ -10,6 +9,7 @@ from app.models.alerts import Alert, AlertSeverity, AlertStatus
 # --------------------------------------------------
 # CREATION
 # --------------------------------------------------
+
 
 def test_create_alert(db_session):
     alert = Alert(
@@ -36,12 +36,13 @@ def test_create_alert(db_session):
 # RULE VALIDATION
 # --------------------------------------------------
 
+
 @pytest.mark.parametrize(
     "rule",
     [
-        "abc",                    # Too short
-        "a",                      # Too short
-        "",                       # Empty
+        "abc",  # Too short
+        "a",  # Too short
+        "",  # Empty
     ],
 )
 def test_alert_rule_too_short(db_session, rule):
@@ -83,6 +84,7 @@ def test_alert_rule_max_length_valid(db_session):
 # --------------------------------------------------
 # SUBJECT VALIDATION
 # --------------------------------------------------
+
 
 def test_alert_subject_required(db_session):
     alert = Alert(
@@ -136,6 +138,7 @@ def test_alert_subject_max_length_valid(db_session):
 # SEVERITY ENUM
 # --------------------------------------------------
 
+
 @pytest.mark.parametrize(
     "severity",
     [
@@ -186,6 +189,7 @@ def test_alert_invalid_severity(db_session):
 # --------------------------------------------------
 # STATUS ENUM
 # --------------------------------------------------
+
 
 @pytest.mark.parametrize(
     "status",
@@ -238,6 +242,7 @@ def test_alert_invalid_status(db_session):
 # EVENT IDS
 # --------------------------------------------------
 
+
 def test_alert_event_ids_default_empty(db_session):
     alert = Alert(
         rule="Suspicious login",
@@ -272,6 +277,7 @@ def test_alert_event_ids_can_be_saved(db_session):
 # FOREIGN KEYS
 # --------------------------------------------------
 
+
 def test_alert_assigned_to_nullable(db_session):
     alert = Alert(
         rule="Suspicious login",
@@ -302,6 +308,7 @@ def test_alert_incident_id_nullable(db_session):
 # UUID
 # --------------------------------------------------
 
+
 def test_alert_has_unique_id(db_session):
     alert1 = Alert(
         rule="Suspicious login",
@@ -323,6 +330,7 @@ def test_alert_has_unique_id(db_session):
 # DATABASE QUERIES
 # --------------------------------------------------
 
+
 def test_alert_can_be_retrieved_by_id(db_session):
     alert = Alert(
         rule="Suspicious login",
@@ -332,9 +340,7 @@ def test_alert_can_be_retrieved_by_id(db_session):
     db_session.add(alert)
     db_session.flush()
 
-    result = db_session.execute(
-        select(Alert).where(Alert.id == alert.id)
-    ).scalar_one()
+    result = db_session.execute(select(Alert).where(Alert.id == alert.id)).scalar_one()
 
     assert result.id == alert.id
 
@@ -342,6 +348,7 @@ def test_alert_can_be_retrieved_by_id(db_session):
 # --------------------------------------------------
 # REPRESENTATION
 # --------------------------------------------------
+
 
 def test_alert_repr(db_session):
     alert = Alert(
