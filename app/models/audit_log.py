@@ -64,7 +64,7 @@ class AuditLog(Base):
         nullable=False,
     )
 
-    user: Mapped[User | None] = relationship(
+    user: Mapped["User | None"] = relationship(
         back_populates="audit_logs",
     )
 

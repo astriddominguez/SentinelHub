@@ -71,7 +71,7 @@ class Incident(Base):
     )
 
     # Relationships
-    creator: Mapped[User] = relationship(
+    creator: Mapped["User"] = relationship(
         back_populates="created_incidents",
     )
 

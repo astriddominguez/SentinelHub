@@ -39,11 +39,11 @@ class User(Base):
         nullable=False,
     )
 
-    created_incidents: Mapped[list[Incident]] = relationship(
+    created_incidents: Mapped[list["Incident"]] = relationship(
         back_populates="creator",
     )
 
-    audit_logs: Mapped[list[AuditLog]] = relationship(
+    audit_logs: Mapped[list["AuditLog"]] = relationship(
         back_populates="user",
     )
 
