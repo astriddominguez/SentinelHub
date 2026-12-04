@@ -28,7 +28,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ngrok>=1.7.0",
+    "pytest>=9.2.0",
     "ruff>=0.15.4",
+    "testcontainers>=4.15.0",
 ]
 
 [tool.ruff]
