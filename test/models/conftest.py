@@ -39,10 +39,7 @@ def db_session(engine):
     connection = engine.connect()
     # Inicia una transacción por cada test para aislarlos
     transaction = connection.begin()
-    Session = sessionmaker(
-        bind=connection,
-        join_transaction_mode="create_savepoint"
-    )
+    Session = sessionmaker(bind=connection, join_transaction_mode="create_savepoint")
     session = Session()
 
     try:
