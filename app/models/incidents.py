@@ -1,5 +1,6 @@
 import enum
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from sqlalchemy import (
@@ -15,7 +16,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from app.models.users import User
@@ -71,7 +71,7 @@ class Incident(Base):
     )
 
     # Relationships
-    creator: Mapped["User"] = relationship(
+    creator: Mapped[User] = relationship(
         back_populates="created_incidents",
     )
 

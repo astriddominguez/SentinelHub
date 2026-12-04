@@ -7,7 +7,6 @@ from sqlalchemy.exc import DataError, IntegrityError, StatementError
 
 from app.models.alerts import Alert, AlertSeverity, AlertStatus
 
-
 # --------------------------------------------------
 # CREATION
 # --------------------------------------------------

@@ -1,4 +1,5 @@
-from sqlalchemy import text 
+from sqlalchemy import text
+
 
 def test_postgres_connection(engine):
     with engine.connect() as connection:

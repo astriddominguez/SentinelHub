@@ -1,13 +1,14 @@
 import uuid
-from datetime import datetime, timezone
-from sqlalchemy import DateTime, String, Integer, Boolean, CheckConstraint, Index, text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Index, Integer, String, text
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 if TYPE_CHECKING:
-    from app.models.incidents import Incident
     from app.models.audit_log import AuditLog
+    from app.models.incidents import Incident
 
 from app.models.base import Base
 
@@ -33,16 +34,16 @@ class User(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         server_default=text("CURRENT_TIMESTAMP"),
         nullable=False,
     )
 
-    created_incidents: Mapped[list["Incident"]] = relationship(
+    created_incidents: Mapped[list[Incident]] = relationship(
         back_populates="creator",
     )
 
-    audit_logs: Mapped[list["AuditLog"]] = relationship(
+    audit_logs: Mapped[list[AuditLog]] = relationship(
         back_populates="user",
     )
 

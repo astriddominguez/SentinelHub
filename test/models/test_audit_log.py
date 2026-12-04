@@ -1,12 +1,11 @@
 
-import pytest
 from uuid import uuid4
 
+import pytest
 from sqlalchemy.exc import DataError, IntegrityError
 
 from app.models.audit_log import AuditLog
 from app.models.users import User
-
 
 # ---------------------------------------------------------------------
 # Helpers

@@ -5,7 +5,6 @@ from sqlalchemy.exc import DataError, IntegrityError
 from app.models.incidents import Incident, IncidentStatus
 from app.models.users import User
 
-
 # ---------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------

@@ -1,9 +1,11 @@
 import os
-from dotenv import load_dotenv
+
 import pytest
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from testcontainers.community.postgres import PostgresContainer
+
 from app.models.base import Base  # Importa tu Base declarativa
 
 load_dotenv()
