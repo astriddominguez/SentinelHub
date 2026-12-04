@@ -7,7 +7,8 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from app.models.incidents import Incident
-    
+    from app.models.audit_log import AuditLog
+
 from app.models.base import Base
 
 
@@ -39,6 +40,10 @@ class User(Base):
 
     created_incidents: Mapped[list["Incident"]] = relationship(
         back_populates="creator",
+    )
+
+    audit_logs: Mapped[list["AuditLog"]] = relationship(
+        back_populates="user",
     )
 
     __table_args__ = (
