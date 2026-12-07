@@ -11,6 +11,8 @@ services:
         condition: service_healthy
       cache:
         condition: service_healthy
+      mongodb:
+        condition: service_healthy
     expose:
       - "${APPLICATION_PORT}"
     networks:
@@ -106,6 +108,12 @@ services:
       - "PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD}"
     expose:
       - "${PGADMIN_PORT}"
+    healthcheck:
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok" ]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
     networks:
       - fastapi-clean-architecture-ddd-template-network
     ports:
@@ -114,11 +122,31 @@ services:
     volumes:
       - pgadmin_data:/var/lib/pgadmin
 
+  mongodb:
+    image: mongo:9.0.8
+    container_name: fastapi-clean-architecture-ddd-template-mongodb
+    ports:
+      - "${MONGODB_PORT}:27017"
+    environment:
+      - "MONGO_INITDB_ROOT_USERNAME=${MONGODB_USER_ADMIN}"
+      - "MONGO_INITDB_ROOT_PASSWORD=${MONGODB_PASSWORD}"
+    expose:
+      - "${MONGODB_PORT}"
+    networks:
+      - fastapi-clean-architecture-ddd-template-network
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+
+
 volumes:
   postgres_data:
   pgadmin_data:
   redis_data:
   redisinsight_data:
+  mongodb_data:
+  mongodb_config:
 
 networks:
   fastapi-clean-architecture-ddd-template-network:
