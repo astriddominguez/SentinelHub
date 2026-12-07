@@ -24,6 +24,7 @@ dependencies = [
     "redis>=7.4.0",
     "sqlalchemy[asyncio]>=2.0.48",
     "stackprinter>=0.2.12",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 [dependency-groups]
