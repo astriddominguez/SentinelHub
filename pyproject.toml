@@ -20,8 +20,9 @@ dependencies = [
     "py-automapper>=2.2.0",
     "pydantic>=2.12.5",
     "pydantic-settings>=2.13.1",
+    "pymongo>=4.20.2",
     "redis>=7.4.0",
-    "sqlalchemy>=2.0.48",
+    "sqlalchemy[asyncio]>=2.0.48",
     "stackprinter>=0.2.12",
 ]
 
@@ -36,7 +37,7 @@ dev = [
 ]
 
 [tool.ruff]
-target-version = "py314"
+target-version = "py312"
 
 [tool.ruff.lint]
 ignore = [

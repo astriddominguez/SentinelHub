@@ -89,6 +89,7 @@ def test_audit_log_user_relationship(db_session):
     db_session.add(audit_log)
     db_session.flush()
 
+    assert audit_log.user is not None
     assert audit_log.user.id == user.id
     assert audit_log in user.audit_logs
 
