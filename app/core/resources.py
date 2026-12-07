@@ -16,6 +16,7 @@ from app.core.database import (
 )
 from app.core.logging import init_loguru
 from app.core.migrations import init_alembic_management
+from app.core.mongo import close_mongo_client, init_mongo_client
 from app.core.settings import settings
 from app.modules.shared.domain.enums import ApplicationEnvironment
 from app.modules.websocket.infrastructure.services import ConnectionManager
@@ -54,6 +55,9 @@ async def startup(app: FastAPI) -> None:
         await init_database_client()
         logger.info("Database client initialized successfully.")
 
+        await init_mongo_client()
+        logger.info("MongoDB client initialized successfully.")
+
         await init_cache_client()
         logger.info("Cache client initialized successfully.")
 
@@ -78,6 +82,9 @@ async def startup(app: FastAPI) -> None:
 async def shutdown(_app: FastAPI) -> None:
     try:
         logger.info("Shutting down application...")
+
+        await close_mongo_client()
+        logger.info("MongoDB client closed successfully.")
 
         await close_cache_client()
         logger.info("Cache client closed successfully.")

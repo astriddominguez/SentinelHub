@@ -11,6 +11,14 @@ services:
         condition: service_healthy
       cache:
         condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    # .env apunta a localhost (para ejecutar tests desde el host);
+    # dentro de Docker los servicios se resuelven por su nombre.
+    environment:
+      - "POSTGRESQL_HOST=database"
+      - "REDIS_HOST=cache"
+      - "MONGODB_HOST=mongodb"
     expose:
       - "${APPLICATION_PORT}"
     networks:
@@ -114,11 +122,39 @@ services:
     volumes:
       - pgadmin_data:/var/lib/pgadmin
 
+  mongodb:
+    image: mongo:9.0.8
+    container_name: fastapi-clean-architecture-ddd-template-mongodb
+    ports:
+      - "${MONGODB_PORT}:27017"
+    environment:
+      - "MONGO_INITDB_ROOT_USERNAME=${MONGODB_ROOT_USERNAME}"
+      - "MONGO_INITDB_ROOT_PASSWORD=${MONGODB_ROOT_PASSWORD}"
+      - "MONGODB_DATABASE=${MONGODB_DATABASE}"
+      - "MONGODB_USERNAME=${MONGODB_USERNAME}"
+      - "MONGODB_PASSWORD=${MONGODB_PASSWORD}"
+    healthcheck:
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok" ]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks:
+      - fastapi-clean-architecture-ddd-template-network
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+      - ./docker/mongodb/init-app-user.js:/docker-entrypoint-initdb.d/init-app-user.js:ro
+
+
 volumes:
   postgres_data:
   pgadmin_data:
   redis_data:
   redisinsight_data:
+  mongodb_data:
+  mongodb_config:
 
 networks:
   fastapi-clean-architecture-ddd-template-network:

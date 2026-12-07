@@ -34,10 +34,10 @@ class Settings(BaseSettings):
     APPLICATION_SUMMARY: str
     APPLICATION_DESCRIPTION: str
     APPLICATION_VERSION: str
-    APPLICATION_CONTACT_NAME: str
-    APPLICATION_CONTACT_URL: str
-    APPLICATION_CONTACT_EMAIL: str
-    APPLICATION_CONTACT_PHONE: str
+    APPLICATION_CONTACT_NAME: str | None = None
+    APPLICATION_CONTACT_URL: str | None = None
+    APPLICATION_CONTACT_EMAIL: str | None = None
+    APPLICATION_CONTACT_PHONE: str | None = None
     APPLICATION_ENVIRONMENT: ApplicationEnvironment
     APPLICATION_PORT: int
     APPLICATION_CONNECT_TIMEOUT_SECONDS: int
@@ -115,6 +115,17 @@ class Settings(BaseSettings):
     REDIS_CACHE_VERSION: int
     REDIS_FLUSH_ON_STARTUP: bool
     REDIS_MAX_CONNECTIONS: int
+
+    # MONGODB
+    MONGODB_HOST: str
+    MONGODB_PORT: int
+    MONGODB_DATABASE: str
+    MONGODB_USERNAME: str
+    MONGODB_PASSWORD: str
+    MONGODB_TLS: bool
+    MONGODB_CONNECTION_TIMEOUT_SECONDS: int
+    MONGODB_SOCKET_TIMEOUT_SECONDS: int
+    MONGODB_MAX_CONNECTIONS: int
 
     # SECURITY SETTINGS
     SECURITY_ALLOW_ORIGINS: list[str]
@@ -418,7 +429,7 @@ class Settings(BaseSettings):
             if len(host_parts) > 1 and not self.POSTGRESQL_PORT:
                 self.POSTGRESQL_PORT = host_parts[1]
 
-        for field_name in self.model_fields:
+        for field_name in type(self).model_fields:
             value = getattr(self, field_name)
             if (
                 isinstance(value, str)
