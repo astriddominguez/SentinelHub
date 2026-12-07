@@ -3,26 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 
 from app.core.database import pg_engine
-from app.modules.authentication.infrastructure.models import (
-    AccessTokenModel,
-    AuthenticationModel,
-    RefreshTokenModel,
-)
-from app.modules.health.infrastructure.models import AlembicModel
-from app.modules.key.infrastructure.models import KeyModel
-from app.modules.notification.infrastructure.models import NotificationModel
-from app.modules.shared.infrastructure.models import Base
-from app.modules.user.infrastructure.models import UserModel
-
-_ = [
-    AccessTokenModel,
-    AlembicModel,
-    AuthenticationModel,
-    KeyModel,
-    NotificationModel,
-    RefreshTokenModel,
-    UserModel,
-]
+from app.core.models import Base
 
 config = context.config
 
@@ -32,11 +13,18 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
+def include_object(object, name, type_, reflected, compare_to):
+    # alembic_version is mapped (AlembicModel) only to read it from the health
+    # module; Alembic manages that table itself, so it is never migrated.
+    return not (type_ == "table" and name == "alembic_version")
+
+
 def run_migrations_offline() -> None:
     url = pg_engine.url
     context.configure(
         url=url,
         target_metadata=target_metadata,
+        include_object=include_object,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -47,7 +35,11 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     with pg_engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            include_object=include_object,
+        )
 
         with context.begin_transaction():
             context.run_migrations()
