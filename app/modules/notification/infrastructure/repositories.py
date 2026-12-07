@@ -62,10 +62,10 @@ class PostgresNotificationRepository(INotificationRepository):
 
             if broadcast_role == Role.ADMIN:
                 target_roles = [Role.ADMIN]
-            elif broadcast_role == Role.MANAGER:
-                target_roles = [Role.MANAGER, Role.ADMIN]
+            elif broadcast_role == Role.ANALYST:
+                target_roles = [Role.ANALYST, Role.ADMIN]
             else:
-                target_roles = [Role.USER, Role.MANAGER, Role.ADMIN]
+                target_roles = [Role.VIEWER, Role.ANALYST, Role.ADMIN]
 
             logger.info(
                 f"Creating broadcast notification of type '{notification.notification_type}' "

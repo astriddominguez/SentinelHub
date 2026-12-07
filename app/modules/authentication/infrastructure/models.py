@@ -21,7 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.settings import settings
-from app.modules.shared.application.utils import BRASILIA_TZ
+from app.modules.shared.application.utils import APP_TIMEZONE
 from app.modules.shared.domain.enums import Role
 from app.modules.shared.infrastructure.models import Base
 
@@ -125,7 +125,7 @@ class AuthenticationModel(Base):
         DateTime(timezone=True),
         name="created_at",
         comment="Timestamp when the authentication was created",
-        default=lambda: datetime.now(BRASILIA_TZ),
+        default=lambda: datetime.now(APP_TIMEZONE),
         server_default=func.now(),
         nullable=False,
     )
@@ -134,7 +134,7 @@ class AuthenticationModel(Base):
         DateTime(timezone=True),
         name="last_update_at",
         comment="Last time the authentication was updated",
-        default=lambda: datetime.now(BRASILIA_TZ),
+        default=lambda: datetime.now(APP_TIMEZONE),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
@@ -215,7 +215,7 @@ class RefreshTokenModel(Base):
         DateTime(timezone=True),
         name="created_at",
         comment="Timestamp when the refresh token was created",
-        default=lambda: datetime.now(BRASILIA_TZ),
+        default=lambda: datetime.now(APP_TIMEZONE),
         server_default=func.now(),
         nullable=False,
     )
@@ -224,7 +224,7 @@ class RefreshTokenModel(Base):
         DateTime(timezone=True),
         name="updated_at",
         comment="Timestamp when the record was last updated",
-        default=lambda: datetime.now(BRASILIA_TZ),
+        default=lambda: datetime.now(APP_TIMEZONE),
         server_default=func.now(),
         onupdate=func.now(),
     )
@@ -321,14 +321,14 @@ class AccessTokenModel(Base):
         name="permission",
         comment="Permission level associated with the access token",
         nullable=False,
-        default=Role.USER,
+        default=Role.VIEWER,
     )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         name="created_at",
         comment="Timestamp when the access token was created",
-        default=lambda: datetime.now(BRASILIA_TZ),
+        default=lambda: datetime.now(APP_TIMEZONE),
         server_default=func.now(),
         nullable=False,
     )

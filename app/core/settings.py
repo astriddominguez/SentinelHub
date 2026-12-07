@@ -295,9 +295,6 @@ class Settings(BaseSettings):
             _path_rule("/api/v1/authentication/login", "POST"),
             _path_rule("/api/v1/authentication/logout/", "DELETE"),
             _path_rule("/api/v1/authentication/logout", "DELETE"),
-            # EXAMPLE
-            _path_rule("/api/v1/example/", "POST"),
-            _path_rule("/api/v1/example", "POST"),
             # HEALTH
             _path_rule("/health/", "GET"),
             _path_rule("/health", "GET"),
@@ -311,7 +308,7 @@ class Settings(BaseSettings):
 
     @computed_field  # type: ignore[prop-decorator]
     @cached_property
-    def SECURITY_USER_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
+    def SECURITY_VIEWER_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
         return (
             *self.SECURITY_NO_AUTH_PATHS,
             # AUTHENTICATION
@@ -329,25 +326,14 @@ class Settings(BaseSettings):
 
     @computed_field  # type: ignore[prop-decorator]
     @cached_property
-    def SECURITY_MANAGER_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
-        return (
-            *self.SECURITY_USER_ALLOWED_PATHS,
-            # KNOWLEDGE
-            _path_rule("/api/v1/knowledge/", "POST"),
-            _path_rule("/api/v1/knowledge", "POST"),
-            _path_rule("/api/v1/knowledge/{id}/", "PATCH"),
-            _path_rule("/api/v1/knowledge/{id}", "PATCH"),
-            _path_rule("/api/v1/knowledge/{id}/", "DELETE"),
-            _path_rule("/api/v1/knowledge/{id}", "DELETE"),
-            _path_rule("/api/v1/knowledge/", "GET"),
-            _path_rule("/api/v1/knowledge", "GET"),
-        )
+    def SECURITY_ANALYST_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
+        return (*self.SECURITY_VIEWER_ALLOWED_PATHS,)
 
     @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def SECURITY_ADMIN_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
         return (
-            *self.SECURITY_MANAGER_ALLOWED_PATHS,
+            *self.SECURITY_ANALYST_ALLOWED_PATHS,
             # HEALTH
             _path_rule("/api/v1/alembic-version/", "GET"),
             _path_rule("/api/v1/alembic-version", "GET"),

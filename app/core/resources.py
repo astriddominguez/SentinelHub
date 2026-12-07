@@ -41,13 +41,19 @@ async def startup(app: FastAPI) -> None:
                 "Running in development mode, this is not recommended for production!"
             )
 
-            import ngrok
+            # ngrok is optional: it only starts when a token is configured.
+            if settings.NGROK_AUTH_TOKEN:
+                import ngrok
 
-            logger.info("Initializing ngrok")
-            ngrok.set_auth_token(settings.NGROK_AUTH_TOKEN)  # type: ignore[attr-defined]
+                logger.info("Initializing ngrok")
+                ngrok.set_auth_token(settings.NGROK_AUTH_TOKEN)  # type: ignore[attr-defined]
 
-            listener = await ngrok.forward(addr=settings.APPLICATION_PORT)  # type: ignore[misc]
-            logger.info(f"Ngrok initialized successfully, public URL: {listener.url()}")
+                listener = await ngrok.forward(addr=settings.APPLICATION_PORT)  # type: ignore[misc]
+                logger.info(
+                    f"Ngrok initialized successfully, public URL: {listener.url()}"
+                )
+            else:
+                logger.info("NGROK_AUTH_TOKEN is empty, skipping ngrok.")
 
             app.mount("/devtools", StaticFiles(directory="scripts"), name="devtools")
             logger.info("Dev tools mounted at /devtools.")

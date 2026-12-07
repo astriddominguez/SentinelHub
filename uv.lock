@@ -660,75 +660,6 @@ standard = [
 ]
 
 [[package]]
-name = "fastapi-clean-architecture-ddd-template"
-version = "3.0.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "alembic" },
-    { name = "asyncpg" },
-    { name = "cryptography" },
-    { name = "fastapi", extra = ["standard"] },
-    { name = "hypercorn" },
-    { name = "jwcrypto" },
-    { name = "loguru" },
-    { name = "orjson" },
-    { name = "psycopg" },
-    { name = "psycopg-binary" },
-    { name = "psycopg2-binary" },
-    { name = "pwdlib", extra = ["argon2"] },
-    { name = "py-automapper" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "pymongo" },
-    { name = "redis" },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "stackprinter" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "mypy" },
-    { name = "ngrok" },
-    { name = "pre-commit" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "testcontainers" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alembic", specifier = ">=1.18.4" },
-    { name = "asyncpg", specifier = ">=0.31.0" },
-    { name = "cryptography", specifier = ">=46.0.5" },
-    { name = "fastapi", extras = ["standard"], specifier = ">=0.135.1" },
-    { name = "hypercorn", specifier = ">=0.18.0" },
-    { name = "jwcrypto", specifier = ">=1.5.6" },
-    { name = "loguru", specifier = ">=0.7.3" },
-    { name = "orjson", specifier = ">=3.11.7" },
-    { name = "psycopg", specifier = ">=3.3.3" },
-    { name = "psycopg-binary", specifier = ">=3.3.3" },
-    { name = "psycopg2-binary", specifier = ">=2.9.11" },
-    { name = "pwdlib", extras = ["argon2"], specifier = ">=0.3.0" },
-    { name = "py-automapper", specifier = ">=2.2.0" },
-    { name = "pydantic", specifier = ">=2.12.5" },
-    { name = "pydantic-settings", specifier = ">=2.13.1" },
-    { name = "pymongo", specifier = ">=4.20.2" },
-    { name = "redis", specifier = ">=7.4.0" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.48" },
-    { name = "stackprinter", specifier = ">=0.2.12" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "mypy", specifier = ">=2.4.1" },
-    { name = "ngrok", specifier = ">=1.7.0" },
-    { name = "pre-commit", specifier = ">=4.7.0" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "ruff", specifier = ">=0.15.4" },
-    { name = "testcontainers", specifier = ">=4.15.0" },
-]
-
-[[package]]
 name = "fastapi-cli"
 version = "0.0.34"
 source = { registry = "https://pypi.org/simple" }
@@ -2502,6 +2433,75 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/2e/09/28329441dfa2c463e2d377a69d4ebbe4d51665e9dbd49fb421f3bc80d775/ruff-0.17.6-py3-none-win32.whl", hash = "sha256:c2f4af6670b7a0501904e881bb3f1f24bd0d964dec1eedbd85f0eb73786e1128", size = 9966266, upload-time = "2026-11-19T15:56:21.581Z" },
     { url = "https://files.pythonhosted.org/packages/4b/9d/18ba9730addfc7554c70d6f171fb8dc2c08e774d9fb2b98e7946ef845c59/ruff-0.17.6-py3-none-win_amd64.whl", hash = "sha256:9cd2fd9923e9806b8b6b67a3469e2258e84bd4d21e45d5a1a690afdfb9c8e57d", size = 10365847, upload-time = "2026-11-19T15:56:23.582Z" },
     { url = "https://files.pythonhosted.org/packages/70/8a/59c33e2a64a4f9672f7f842a0dc522915cfbbaffd13d37d0cec57d1c5c5d/ruff-0.17.6-py3-none-win_arm64.whl", hash = "sha256:d8b14e1473dc86ab9069cf7a2ba5041dc012f59110201844ed04cfddf07055a0", size = 9926224, upload-time = "2026-11-19T15:56:25.269Z" },
+]
+
+[[package]]
+name = "sentinelhub"
+version = "3.0.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "alembic" },
+    { name = "asyncpg" },
+    { name = "cryptography" },
+    { name = "fastapi", extra = ["standard"] },
+    { name = "hypercorn" },
+    { name = "jwcrypto" },
+    { name = "loguru" },
+    { name = "orjson" },
+    { name = "psycopg" },
+    { name = "psycopg-binary" },
+    { name = "psycopg2-binary" },
+    { name = "pwdlib", extra = ["argon2"] },
+    { name = "py-automapper" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "pymongo" },
+    { name = "redis" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "stackprinter" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "ngrok" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "testcontainers" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.18.4" },
+    { name = "asyncpg", specifier = ">=0.31.0" },
+    { name = "cryptography", specifier = ">=46.0.5" },
+    { name = "fastapi", extras = ["standard"], specifier = ">=0.135.1" },
+    { name = "hypercorn", specifier = ">=0.18.0" },
+    { name = "jwcrypto", specifier = ">=1.5.6" },
+    { name = "loguru", specifier = ">=0.7.3" },
+    { name = "orjson", specifier = ">=3.11.7" },
+    { name = "psycopg", specifier = ">=3.3.3" },
+    { name = "psycopg-binary", specifier = ">=3.3.3" },
+    { name = "psycopg2-binary", specifier = ">=2.9.11" },
+    { name = "pwdlib", extras = ["argon2"], specifier = ">=0.3.0" },
+    { name = "py-automapper", specifier = ">=2.2.0" },
+    { name = "pydantic", specifier = ">=2.12.5" },
+    { name = "pydantic-settings", specifier = ">=2.13.1" },
+    { name = "pymongo", specifier = ">=4.20.2" },
+    { name = "redis", specifier = ">=7.4.0" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.48" },
+    { name = "stackprinter", specifier = ">=0.2.12" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=2.4.1" },
+    { name = "ngrok", specifier = ">=1.7.0" },
+    { name = "pre-commit", specifier = ">=4.7.0" },
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "ruff", specifier = ">=0.15.4" },
+    { name = "testcontainers", specifier = ">=4.15.0" },
 ]
 
 [[package]]
