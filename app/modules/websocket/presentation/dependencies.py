@@ -8,7 +8,8 @@ from app.modules.websocket.application.use_cases import WebSocketUseCases
 
 
 def get_connection_manager(conn: HTTPConnection) -> IConnectionManagerService:
-    return conn.app.state.connection_manager
+    manager: IConnectionManagerService = conn.app.state.connection_manager
+    return manager
 
 
 def get_websocket_use_cases(

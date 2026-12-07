@@ -111,10 +111,18 @@ class SharedUseCases:
         self, notification: Notification
     ) -> None:
         try:
+            minimum_role = notification.originated_from_broadcast
+            if minimum_role is None:
+                logger.warning(
+                    f"Notification '{notification.id}' has no broadcast role; "
+                    "skipping WebSocket broadcast."
+                )
+                return
+
             ws_message = WebSocketMessage(body=notification)
             await self.connection_manager.broadcast_to(
                 ws_message,
-                minimum_role=notification.originated_from_broadcast,
+                minimum_role=minimum_role,
             )
         except Exception as e:
             logger.opt(exception=e).warning(

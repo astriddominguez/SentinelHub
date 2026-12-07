@@ -1,4 +1,6 @@
 import math
+from collections.abc import Sequence
+from typing import Any
 from uuid import UUID
 
 from automapper import mapper
@@ -100,7 +102,7 @@ def model_entity_mapper(model: NotificationModel) -> Notification:
     )
 
 
-def models_notification_list_mapper(rows: list) -> NotificationList:
+def models_notification_list_mapper(rows: Sequence[Any]) -> NotificationList:
     return NotificationList(
         items=[model_entity_mapper(row[0]) for row in rows],
         total=rows[0][1] if rows else 0,

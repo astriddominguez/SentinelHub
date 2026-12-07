@@ -104,7 +104,7 @@ class StandardResponse[T](BaseModel):
         description="Detailed information payload for success or error responses.",
         default_factory=lambda: StandardDetailsResponse[T](
             message="Request processed successfully.",
-            data={},
+            data={},  # type: ignore[arg-type]
         ),
         examples=[
             {

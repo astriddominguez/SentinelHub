@@ -1,6 +1,8 @@
 import json
 import math
+from collections.abc import Sequence
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from automapper import mapper
@@ -76,8 +78,8 @@ def update_entity_mapper(
 ) -> Key:
     return Key(
         id=id,
-        name=payload.name if "name" in payload.model_fields_set else UNSET,
-        description=payload.description
+        name=payload.name if "name" in payload.model_fields_set else UNSET,  # type: ignore[arg-type]
+        description=payload.description  # type: ignore[arg-type]
         if "description" in payload.model_fields_set
         else UNSET,
         updated_by=authentication.user,
@@ -112,7 +114,7 @@ def entity_delete_mapper(key: Key) -> DeleteResponse:
 def _actor_response(user: User) -> ActorResponse:
     return ActorResponse(
         email=str(user.email),
-        preferred_name=user.name.preferred_name,
+        preferred_name=user.name.preferred_name or user.name.first_name,
     )
 
 
@@ -217,7 +219,7 @@ def model_entity_with_actors_mapper(model: KeyModel) -> Key:
     )
 
 
-def models_key_list_mapper(rows: list) -> KeyList:
+def models_key_list_mapper(rows: Sequence[Any]) -> KeyList:
     return KeyList(
         items=[model_entity_mapper(row[0]) for row in rows],
         total=rows[0][1] if rows else 0,
@@ -266,11 +268,11 @@ def entity_cache_mapper(key: Key) -> str:
     )
 
 
-def cache_entity_mapper(raw: str) -> Key:
+def cache_entity_mapper(raw: str | bytes) -> Key:
     data = json.loads(raw)
 
     key = Key(
-        id=UUID(data["id"]) if data["id"] else None,
+        id=UUID(data["id"]) if data["id"] else None,  # type: ignore[arg-type]
         name=data["name"],
         description=data["description"],
         prefix=data["prefix"],
@@ -282,12 +284,12 @@ def cache_entity_mapper(raw: str) -> Key:
         last_used_at=datetime.fromisoformat(data["last_used_at"])
         if data["last_used_at"]
         else None,
-        created_by=User(id=UUID(data["created_by"])) if data["created_by"] else None,
-        updated_by=User(id=UUID(data["updated_by"])) if data["updated_by"] else None,
-        created_at=datetime.fromisoformat(data["created_at"])
+        created_by=User(id=UUID(data["created_by"])) if data["created_by"] else None,  # type: ignore[arg-type]
+        updated_by=User(id=UUID(data["updated_by"])) if data["updated_by"] else None,  # type: ignore[arg-type]
+        created_at=datetime.fromisoformat(data["created_at"])  # type: ignore[arg-type]
         if data["created_at"]
         else None,
-        updated_at=datetime.fromisoformat(data["updated_at"])
+        updated_at=datetime.fromisoformat(data["updated_at"])  # type: ignore[arg-type]
         if data["updated_at"]
         else None,
     )

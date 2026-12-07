@@ -20,13 +20,13 @@ class Authentication:
 
     # Application generated fields
     id: UUID | None = field(default=None, repr=True, compare=True)
-    created_at: datetime | None = field(default=None, repr=False, compare=False)
+    created_at: datetime = field(default=None, repr=False, compare=False)
     last_updated_at: datetime | None = field(default=None, repr=False, compare=False)
     blacklisted: bool = field(init=False, default=False, repr=False, compare=False)
 
     # Foreign entities
     user: User = field(compare=True, repr=True)
-    refresh_token: RefreshToken | None = field(default=None, compare=True, repr=True)
+    refresh_token: RefreshToken = field(default=None, compare=True, repr=True)
 
     def __post_init__(self):
         self._normalize()
@@ -104,19 +104,17 @@ class RefreshToken:
     # Application generated fields
     replaced_by_token: UUID | None = field(default=None, repr=False, compare=False)
     id: UUID | None = field(default=None, repr=True, compare=True)
-    created_at: datetime | None = field(default=None, repr=False, compare=True)
-    updated_at: datetime | None = field(default=None, repr=False, compare=False)
-    expires_at: datetime | None = field(default=None, repr=False, compare=False)
+    created_at: datetime = field(default=None, repr=False, compare=True)
+    updated_at: datetime = field(default=None, repr=False, compare=False)
+    expires_at: datetime = field(default=None, repr=False, compare=False)
     revoked: bool = field(init=False, default=False, repr=False, compare=False)
     revoked_at: datetime | None = field(
         init=False, default=None, repr=False, compare=False
     )
-    refresh_claims: RefreshClaims | None = field(
-        default=None, repr=False, compare=False
-    )
+    refresh_claims: RefreshClaims = field(default=None, repr=False, compare=False)
 
     # Foreign entities
-    access_token: AccessToken | None = field(default=None, repr=False, compare=False)
+    access_token: AccessToken = field(default=None, repr=False, compare=False)
 
     def revoke(self, now: datetime) -> None:
         self.revoked = True
@@ -170,9 +168,9 @@ class AccessToken:
 
     # Application generated fields
     id: UUID | None = field(default=None, repr=True, compare=True)
-    created_at: datetime | None = field(default=None, repr=False, compare=True)
-    expires_at: datetime | None = field(default=None, repr=False, compare=False)
-    claims: Claims | None = field(default=None, repr=False, compare=False)
+    created_at: datetime = field(default=None, repr=False, compare=True)
+    expires_at: datetime = field(default=None, repr=False, compare=False)
+    claims: Claims = field(default=None, repr=False, compare=False)
     revoked: bool = field(init=False, default=False, repr=False, compare=False)
     revoked_at: datetime | None = field(
         init=False, default=None, repr=False, compare=False

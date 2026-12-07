@@ -1,11 +1,14 @@
 import json
 
 from loguru import logger
-from sqlalchemy import cast, func, insert, literal, null, select
+from sqlalchemy import Table, cast, func, insert, literal, null, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.notification.application.exceptions import NotificationException
+from app.modules.notification.application.exceptions import (
+    NotificationException,
+    NotificationNotFoundException,
+)
 from app.modules.notification.application.interfaces import INotificationRepository
 from app.modules.notification.application.mappers import (
     entity_model_mapper,
@@ -53,9 +56,13 @@ class PostgresNotificationRepository(INotificationRepository):
 
     async def create_broadcast(self, notification: Notification) -> list[Notification]:
         try:
-            if notification.originated_from_broadcast == Role.ADMIN:
+            broadcast_role = notification.originated_from_broadcast
+            if broadcast_role is None:
+                raise NotificationException()
+
+            if broadcast_role == Role.ADMIN:
                 target_roles = [Role.ADMIN]
-            elif notification.originated_from_broadcast == Role.MANAGER:
+            elif broadcast_role == Role.MANAGER:
                 target_roles = [Role.MANAGER, Role.ADMIN]
             else:
                 target_roles = [Role.USER, Role.MANAGER, Role.ADMIN]
@@ -65,7 +72,7 @@ class PostgresNotificationRepository(INotificationRepository):
                 f"for roles {[r.value for r in target_roles]}."
             )
 
-            t = NotificationModel.__table__
+            t: Table = NotificationModel.__table__  # type: ignore[assignment]
 
             source = select(
                 UserModel.id.label("user_id"),
@@ -85,9 +92,7 @@ class PostgresNotificationRepository(INotificationRepository):
                     if notification.metadata
                     else null()
                 ).label("notification_metadata"),
-                literal(notification.originated_from_broadcast.value).label(
-                    "originated_from_broadcast"
-                ),
+                literal(broadcast_role.value).label("originated_from_broadcast"),
             ).where(
                 UserModel.role.in_(target_roles),
                 UserModel.is_active.is_(True),
@@ -131,7 +136,7 @@ class PostgresNotificationRepository(INotificationRepository):
 
             logger.info(
                 f"Broadcast notification created for {len(models)} user(s) "
-                f"targeting role '{notification.originated_from_broadcast.value}'."
+                f"targeting role '{broadcast_role.value}'."
             )
             return [model_entity_mapper(m) for m in models]
         except StandardException:
@@ -218,6 +223,8 @@ class PostgresNotificationRepository(INotificationRepository):
             logger.info(f"Updating notification '{notification.id}' in database.")
 
             model = await self.session.get(NotificationModel, notification.id)
+            if model is None:
+                raise NotificationNotFoundException(str(notification.id))
 
             model.is_read = notification.is_read
             model.read_at = notification.read_at

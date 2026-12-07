@@ -3,7 +3,10 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.modules.key.application.exceptions import KeyException
+from app.modules.key.application.exceptions import (
+    KeyException,
+    KeyNotFoundException,
+)
 from app.modules.key.application.interfaces import IKeyRepository
 from app.modules.key.application.mappers import (
     entity_model_mapper,
@@ -144,6 +147,8 @@ class PostgresKeyRepository(IKeyRepository):
             )
 
             model = await self.session.get(KeyModel, key.id)
+            if model is None:
+                raise KeyNotFoundException(str(key.id))
 
             model.name = key.name
             model.description = key.description
@@ -169,6 +174,8 @@ class PostgresKeyRepository(IKeyRepository):
             )
 
             model = await self.session.get(KeyModel, key.id)
+            if model is None:
+                raise KeyNotFoundException(str(key.id))
 
             model.prefix = key.prefix
             model.last_four = key.last_four

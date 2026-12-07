@@ -83,7 +83,7 @@ class PostgresUserRepository(IUserRepository):
                 logger.info(f"User with id {user.id} not found in database.")
                 return None
 
-            user: User = model_entity_mapper(user_model)
+            user = model_entity_mapper(user_model)
 
             logger.info(f"User with id {user.id} retrieved successfully from database.")
             return user
@@ -112,7 +112,7 @@ class PostgresUserRepository(IUserRepository):
                 )
                 return None
 
-            user: User = model_entity_mapper(user_model)
+            user = model_entity_mapper(user_model)
 
             logger.info(f"User {user.email} retrieved successfully.")
             return user

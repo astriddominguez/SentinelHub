@@ -18,7 +18,7 @@ from app.modules.shared.presentation.schemas import (
 
 
 class _WebSocketRejectionResponse(Response):
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:  # type: ignore[override]
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         await send(
             {
                 "type": "websocket.http.response.start",

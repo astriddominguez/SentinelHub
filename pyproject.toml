@@ -27,7 +27,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "mypy>=2.4.1",
     "ngrok>=1.7.0",
+    "pre-commit>=4.7.0",
     "ruff>=0.15.4",
 ]
 
@@ -54,3 +56,16 @@ extend-immutable-calls = [
     "fastapi.Query",
     "fastapi.Security",
 ]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+
+# Domain entities are dataclasses built incrementally: non-optional fields
+# default to None until they are populated (by the DB, a mapper, etc.).
+[[tool.mypy.overrides]]
+module = "app.modules.*.domain.entities"
+disable_error_code = ["assignment"]

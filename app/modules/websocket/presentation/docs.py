@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from typing import Any
 
 from app.modules.shared.domain.enums import ResponseMessages
 from app.modules.shared.presentation.schemas import StandardResponse
@@ -6,7 +7,7 @@ from app.modules.websocket.domain.enums import WebSocketMessageType
 from app.modules.websocket.presentation.schemas import WebSocketMessageResponse
 
 # MODULE DOCS
-router_docs = {
+router_docs: dict[str, Any] = {
     "prefix": "/api/v1/websocket",
     "tags": ["WebSocket"],
     "responses": {
@@ -114,7 +115,7 @@ router_docs = {
 
 # ENDPOINT DOCS
 # CONNECT (WebSocket reference — GET is never executed, exists only for OpenAPI)
-connect_ws_docs = {
+connect_ws_docs: dict[str, Any] = {
     "summary": "WebSocket — Connect",
     "description": (
         "> ⚠️ **This is a documentation reference, not a callable HTTP endpoint.**\n\n"

@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import sys
+from typing import TYPE_CHECKING
 
 import orjson
 import stackprinter
@@ -9,6 +12,9 @@ from pygments.lexers import JsonLexer
 
 from app.core.settings import settings
 
+if TYPE_CHECKING:
+    from loguru import Record
+
 lexer = JsonLexer()
 formatter = Terminal256Formatter(style=settings.LOGS_PYGMENTS_STYLE)
 orjson_options = orjson.OPT_NAIVE_UTC
@@ -16,7 +22,7 @@ if settings.APPLICATION_ENVIRONMENT_DEBUG:
     orjson_options |= orjson.OPT_INDENT_2
 
 
-def serialize(record: dict) -> str:
+def serialize(record: Record) -> str:
     subset = {
         "timestamp": record["time"].isoformat(),
         "level": record["level"].name,

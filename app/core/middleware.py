@@ -314,7 +314,7 @@ class ResponseFormattingMiddleware:
         req_headers: list[tuple[bytes, bytes]] = list(scope.get("headers", []))
         is_docs = self._is_docs_request(req_headers)
 
-        start_message: dict | None = None
+        start_message: Message | None = None
         is_passthrough = False
         is_done = False
         body_chunks: list[bytes] = []

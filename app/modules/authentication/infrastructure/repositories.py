@@ -35,9 +35,7 @@ class PostgresAuthenticationRepository(IAuthenticationRepository):
             self.session.add(db_authentication)
             await self.session.flush()
 
-            authentication: Authentication = sync_entity_from_model(
-                authentication, db_authentication
-            )
+            authentication = sync_entity_from_model(authentication, db_authentication)
 
             logger.info(
                 f"Authentication created successfully for user {authentication.user.id} with device {authentication.device} in database. Authentication identifier: {authentication.id}."
@@ -87,7 +85,7 @@ class PostgresAuthenticationRepository(IAuthenticationRepository):
                 )
                 return None
 
-            authentication: Authentication = model_entity_mapper(authentication_model)
+            authentication = model_entity_mapper(authentication_model)
 
             logger.info(
                 f"Authentication retrieved successfully for user {authentication.user.id} with device {authentication.device} and user agent {authentication.user_agent} from database. Authentication identifier: {authentication.id}."
@@ -147,7 +145,7 @@ class PostgresAuthenticationRepository(IAuthenticationRepository):
                 )
                 return None
 
-            authentication: Authentication = model_entity_mapper(authentication_model)
+            authentication = model_entity_mapper(authentication_model)
 
             logger.info(
                 f"Authentication retrieved successfully for access token with ID {authentication.id} and user identifier {authentication.user.id} and user agent {authentication.user_agent} in database. Authentication identifier: {authentication.id}."
@@ -204,7 +202,7 @@ class PostgresAuthenticationRepository(IAuthenticationRepository):
                 )
                 return None
 
-            authentication: Authentication = model_entity_mapper(authentication_model)
+            authentication = model_entity_mapper(authentication_model)
 
             logger.info(
                 f"Authentication retrieved successfully for refresh token with ID {authentication.id} and user identifier {authentication.user.id} and user agent {authentication.user_agent} in database. Authentication identifier: {authentication.id}."
@@ -230,9 +228,7 @@ class PostgresAuthenticationRepository(IAuthenticationRepository):
             merged: AuthenticationModel = await self.session.merge(db_authentication)
             await self.session.flush()
 
-            authentication: Authentication = sync_entity_from_model(
-                authentication, merged
-            )
+            authentication = sync_entity_from_model(authentication, merged)
 
             logger.info(
                 f"Authentication {authentication.id} updated successfully for user {authentication.user.id} with device {authentication.device} and user agent {authentication.user_agent} in database."
@@ -258,9 +254,7 @@ class PostgresAuthenticationRepository(IAuthenticationRepository):
             merged: AuthenticationModel = await self.session.merge(db_authentication)
             await self.session.flush()
 
-            authentication: Authentication = sync_entity_from_model(
-                authentication, merged
-            )
+            authentication = sync_entity_from_model(authentication, merged)
 
             logger.info(
                 f"Authentication {authentication.id} revoked successfully for user {authentication.user.id} with device {authentication.device} and user agent {authentication.user_agent} in database."

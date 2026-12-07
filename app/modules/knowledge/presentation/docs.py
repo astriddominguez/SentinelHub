@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from typing import Any
 
 from app.modules.knowledge.presentation.schemas import GetAllResponse
 from app.modules.shared.domain.enums import ResponseMessages
@@ -10,7 +11,7 @@ from app.modules.shared.presentation.schemas import (
 )
 
 # MODULE DOCS
-router_docs = {
+router_docs: dict[str, Any] = {
     "prefix": "/api/v1/knowledge",
     "tags": ["Knowledge"],
     "responses": {
@@ -242,7 +243,7 @@ router_docs = {
 
 # ENDPOINT DOCS
 # CREATE
-create_docs = {
+create_docs: dict[str, Any] = {
     "summary": "Endpoint to create a new knowledge base.",
     "description": "Create a new knowledge base in the system with the provided name and description.",
     "response_description": "The response contains only results metadata without knowledge base details.",
@@ -277,7 +278,7 @@ create_docs = {
 }
 
 # READ
-get_all_docs = {
+get_all_docs: dict[str, Any] = {
     "summary": "Endpoint to retrieve all knowledge bases.",
     "description": "Retrieve all active knowledge bases in the system.",
     "response_description": "The response contains a list of knowledge bases with their identifiers, names, and last update timestamps.",
@@ -328,7 +329,7 @@ get_all_docs = {
 }
 
 # UPDATE
-update_docs = {
+update_docs: dict[str, Any] = {
     "summary": "Endpoint to update an existing knowledge base.",
     "description": "Update the name and/or description of an existing active knowledge base.",
     "response_description": "The response contains only results metadata without knowledge base details.",
@@ -413,7 +414,7 @@ update_docs = {
 }
 
 # DELETE
-delete_docs = {
+delete_docs: dict[str, Any] = {
     "summary": "Endpoint to delete a knowledge base.",
     "description": "Deactivate an existing knowledge base by its identifier.",
     "response_description": "The response contains only results metadata without knowledge base details.",

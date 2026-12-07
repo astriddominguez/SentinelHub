@@ -2,6 +2,7 @@ from redis.asyncio import Redis
 
 from app.core.settings import settings
 from app.modules.knowledge.application.interfaces import IKnowledgeCache
+from app.modules.knowledge.domain.entities import Knowledge, KnowledgeList
 
 
 class RedisKnowledgeCache(IKnowledgeCache):
@@ -11,3 +12,10 @@ class RedisKnowledgeCache(IKnowledgeCache):
 
     def _key(self, suffix: str) -> str:
         return f"{self.prefix}{suffix}"
+
+    # CREATE
+    async def insert(self, knowledge: Knowledge) -> None:
+        raise NotImplementedError
+
+    async def insert_many(self, knowledge_list: KnowledgeList) -> None:
+        raise NotImplementedError

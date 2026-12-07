@@ -8,7 +8,7 @@ from app.modules.websocket.presentation.schemas import WebSocketMessageResponse
 # ENTITY / DTOS
 def connect_entity_mapper(authentication: Authentication) -> WebSocketMessage:
     return WebSocketMessage(
-        session_id=authentication.id,
+        session_id=authentication.id,  # type: ignore[arg-type]
         user_id=authentication.user.id,
         role=authentication.user.role,
         origin=authentication.origin or "",

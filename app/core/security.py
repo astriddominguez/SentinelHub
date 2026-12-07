@@ -601,7 +601,7 @@ async def _resolve_access_token_authentication(
         raise AuthenticationCookiesNotProvidedException()
 
     authentication: Authentication = decode_nested_access_token(token)
-    authentication: Authentication = hash_tokens(authentication)
+    authentication = hash_tokens(authentication)
 
     authentication.device = device
     authentication.user_agent = (
@@ -653,7 +653,7 @@ async def _resolve_access_token_authentication(
         )
         raise AuthenticationTokenInvalidException()
 
-    authentication: Authentication = db_authentication
+    authentication = db_authentication
 
     if authentication.user.role != authentication.refresh_token.access_token.permission:
         logger.info(
@@ -831,7 +831,7 @@ async def authenticate_refresh(
             raise RefreshTokenNotProvidedException()
 
         authentication: Authentication = decode_nested_refresh_token(token)
-        authentication: Authentication = hash_tokens(authentication)
+        authentication = hash_tokens(authentication)
 
         authentication.device = device
         authentication.user_agent = (
@@ -941,7 +941,7 @@ async def authenticate_websocket(
             raise AuthenticationCookiesNotProvidedException()
 
         authentication: Authentication = decode_nested_access_token(token)
-        authentication: Authentication = hash_tokens(authentication)
+        authentication = hash_tokens(authentication)
 
         authentication.device = device
         authentication.user_agent = (

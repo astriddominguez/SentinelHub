@@ -54,7 +54,7 @@ app.add_exception_handler(Exception, internal_exception_handler)
 
 # MIDDLEWARES
 app.add_middleware(
-    CORSMiddleware,  # type: ignore[arg-type]
+    CORSMiddleware,
     allow_origins=[str(origin) for origin in settings.SECURITY_ALLOW_ORIGINS],
     allow_credentials=True,
     allow_methods=[str(method) for method in settings.SECURITY_ALLOW_METHODS],
@@ -160,4 +160,4 @@ def custom_openapi():
     return openapi_schema
 
 
-app.openapi = custom_openapi
+app.openapi = custom_openapi  # type: ignore[method-assign]

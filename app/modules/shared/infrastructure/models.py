@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, ClassVar
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import UUID as SQUID
@@ -10,7 +10,7 @@ from app.modules.shared.application.utils import BRASILIA_TZ
 
 
 class Base(DeclarativeBase):
-    __mapper_args__: ClassVar[dict[str, Any]] = {"eager_defaults": True}
+    __mapper_args__: Any = {"eager_defaults": True}  # noqa: RUF012
 
 
 class BaseModel(Base):
