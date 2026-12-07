@@ -6,7 +6,7 @@ from sqlalchemy import UUID as SQUID
 from sqlalchemy import Boolean, DateTime, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from app.modules.shared.application.utils import BRASILIA_TZ
+from app.modules.shared.application.utils import APP_TIMEZONE
 
 
 class Base(DeclarativeBase):
@@ -36,7 +36,7 @@ class BaseModel(Base):
         DateTime(timezone=True),
         name="created_at",
         comment="Timestamp when the record was created",
-        default=lambda: datetime.now(BRASILIA_TZ),
+        default=lambda: datetime.now(APP_TIMEZONE),
         server_default=func.now(),
     )
 
@@ -44,7 +44,7 @@ class BaseModel(Base):
         DateTime(timezone=True),
         name="updated_at",
         comment="Timestamp when the record was last updated",
-        default=lambda: datetime.now(BRASILIA_TZ),
+        default=lambda: datetime.now(APP_TIMEZONE),
         server_default=func.now(),
         onupdate=func.now(),
     )

@@ -18,7 +18,7 @@ from app.modules.shared.application.exceptions import (
     StandardException,
 )
 from app.modules.shared.application.use_cases import SharedUseCases
-from app.modules.shared.application.utils import BRASILIA_TZ
+from app.modules.shared.application.utils import APP_TIMEZONE
 from app.modules.shared.domain.entities import DomainError
 from app.modules.user.domain.entities import User
 
@@ -67,7 +67,7 @@ class AuthenticationUseCases:
                 await self.repository.get_by_user_id_agent_and_device(authentication)
             )
 
-            now = datetime.now(BRASILIA_TZ)
+            now = datetime.now(APP_TIMEZONE)
             refresh_expires_at = now + timedelta(
                 days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS
             )
@@ -129,7 +129,7 @@ class AuthenticationUseCases:
             await self.cache.delete_by_access_token(authentication)
             await self.cache.delete_by_refresh_token(authentication)
 
-            now = datetime.now(BRASILIA_TZ)
+            now = datetime.now(APP_TIMEZONE)
             access_expires_at = now + timedelta(
                 minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES
             )
@@ -164,7 +164,7 @@ class AuthenticationUseCases:
                 f"Initializing user logout use case for user: {authentication.user.id} in device: {authentication.device}."
             )
 
-            authentication.revoke(datetime.now(BRASILIA_TZ))
+            authentication.revoke(datetime.now(APP_TIMEZONE))
             await self.repository.delete(authentication)
 
             await self.cache.delete_by_access_token(authentication)

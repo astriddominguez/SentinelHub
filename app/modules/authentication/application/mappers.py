@@ -21,7 +21,7 @@ from app.modules.authentication.presentation.schemas import (
     LogoutResponse,
     RefreshResponse,
 )
-from app.modules.shared.application.utils import BRASILIA_TZ, resolve_client_ip
+from app.modules.shared.application.utils import APP_TIMEZONE, resolve_client_ip
 from app.modules.shared.domain.enums import Role
 from app.modules.shared.domain.value_objects import Name
 from app.modules.user.application.mappers import (
@@ -80,8 +80,8 @@ def access_token_entity_mapper(claims: dict) -> Authentication:
     access = AccessToken(
         claims=Claims.from_dict(claims),
         permission=Role(claims["scope"]),
-        created_at=datetime.fromtimestamp(claims["iat"], tz=BRASILIA_TZ),
-        expires_at=datetime.fromtimestamp(claims["exp"], tz=BRASILIA_TZ),
+        created_at=datetime.fromtimestamp(claims["iat"], tz=APP_TIMEZONE),
+        expires_at=datetime.fromtimestamp(claims["exp"], tz=APP_TIMEZONE),
     )
 
     return Authentication(
@@ -100,8 +100,8 @@ def refresh_token_entity_mapper(claims: dict) -> Authentication:
     refresh = RefreshToken(
         access_token=access,
         refresh_claims=RefreshClaims.from_dict(claims),
-        updated_at=datetime.fromtimestamp(claims["iat"], tz=BRASILIA_TZ),
-        expires_at=datetime.fromtimestamp(claims["exp"], tz=BRASILIA_TZ),
+        updated_at=datetime.fromtimestamp(claims["iat"], tz=APP_TIMEZONE),
+        expires_at=datetime.fromtimestamp(claims["exp"], tz=APP_TIMEZONE),
     )
 
     return Authentication(
@@ -183,10 +183,10 @@ def _access_token_entity_to_model(entity: AccessToken) -> AccessTokenModel:
         previous_hashed_jti=entity.previous_hashed_jti,
         created_at=entity.created_at
         if entity.created_at
-        else datetime.now(tz=BRASILIA_TZ),
+        else datetime.now(tz=APP_TIMEZONE),
         expires_at=entity.expires_at
         if entity.expires_at
-        else datetime.now(tz=BRASILIA_TZ),
+        else datetime.now(tz=APP_TIMEZONE),
         permission=entity.permission,
     )
 
@@ -203,13 +203,13 @@ def _refresh_token_entity_to_model(entity: RefreshToken) -> RefreshTokenModel:
         previous_hashed_jti=entity.previous_hashed_jti,
         created_at=entity.created_at
         if entity.created_at
-        else datetime.now(tz=BRASILIA_TZ),
+        else datetime.now(tz=APP_TIMEZONE),
         updated_at=entity.updated_at
         if entity.updated_at
-        else datetime.now(tz=BRASILIA_TZ),
+        else datetime.now(tz=APP_TIMEZONE),
         expires_at=entity.expires_at
         if entity.expires_at
-        else datetime.now(tz=BRASILIA_TZ),
+        else datetime.now(tz=APP_TIMEZONE),
         revoked=entity.revoked,
         revoked_at=entity.revoked_at,
         access_token=access_token,
@@ -235,10 +235,10 @@ def _authentication_entity_to_model(entity: Authentication) -> AuthenticationMod
         location=entity.location,
         created_at=entity.created_at
         if entity.created_at
-        else datetime.now(tz=BRASILIA_TZ),
+        else datetime.now(tz=APP_TIMEZONE),
         last_updated_at=entity.last_updated_at
         if entity.last_updated_at
-        else datetime.now(tz=BRASILIA_TZ),
+        else datetime.now(tz=APP_TIMEZONE),
         blacklisted=entity.blacklisted,
     )
     model.refresh_token = refresh_token
@@ -367,7 +367,7 @@ def _user_cache_to_entity(data: dict) -> User:
         birthdate=date.fromisoformat(data["birthdate"]) if data["birthdate"] else None,  # type: ignore[arg-type]
         email=data["email"],
         phone=data["phone"],
-        role=Role(data["role"]) if data["role"] else Role.USER,
+        role=Role(data["role"]) if data["role"] else Role.VIEWER,
         created_at=datetime.fromisoformat(data["created_at"])  # type: ignore[arg-type]
         if data["created_at"]
         else None,
@@ -384,7 +384,7 @@ def _access_token_cache_to_entity(data: dict) -> AccessToken:
         id=UUID(data["id"]) if data["id"] else None,
         hashed_jti=data["hashed_jti"],
         previous_hashed_jti=data["previous_hashed_jti"],
-        permission=Role(data["permission"]) if data["permission"] else Role.USER,
+        permission=Role(data["permission"]) if data["permission"] else Role.VIEWER,
         created_at=datetime.fromisoformat(data["created_at"])  # type: ignore[arg-type]
         if data["created_at"]
         else None,

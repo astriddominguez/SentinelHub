@@ -1,10 +1,10 @@
 from datetime import UTC, datetime
 from typing import TypeVar
-from zoneinfo import ZoneInfo
 
 T = TypeVar("T")
 
-BRASILIA_TZ = ZoneInfo("America/Sao_Paulo")
+# Every timestamp in the application is stored and handled in UTC.
+APP_TIMEZONE = UTC
 
 
 def current_timestamp() -> str:

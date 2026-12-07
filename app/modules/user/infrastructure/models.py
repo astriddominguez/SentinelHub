@@ -82,7 +82,7 @@ class UserModel(BaseModel):
         name="role",
         comment="Role of the user",
         nullable=False,
-        default=Role.USER,
+        default=Role.VIEWER,
     )
 
     authentications: Mapped[list["AuthenticationModel"]] = relationship(

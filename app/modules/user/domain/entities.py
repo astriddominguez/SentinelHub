@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from app.modules.shared.application.utils import BRASILIA_TZ
+from app.modules.shared.application.utils import APP_TIMEZONE
 from app.modules.shared.domain.entities import BaseEntity, DomainError, DomainErrors
 from app.modules.shared.domain.enums import Role
 from app.modules.shared.domain.value_objects import Email, Name, Phone
@@ -19,7 +19,7 @@ class User(BaseEntity):
 
     # Application generated fields
     hashed_password: str = field(default=None, repr=False, compare=False)
-    role: Role = field(default=Role.USER, repr=False, compare=False)
+    role: Role = field(default=Role.VIEWER, repr=False, compare=False)
 
     # Cached censored values (calculated once)
     _censored_email: str = field(init=False, default="", repr=False, compare=False)
@@ -43,7 +43,7 @@ class User(BaseEntity):
         self._calculate_censored_values()
 
         if self.birthdate is not None:
-            today = datetime.now(BRASILIA_TZ).date()
+            today = datetime.now(APP_TIMEZONE).date()
             age = (
                 today.year
                 - self.birthdate.year

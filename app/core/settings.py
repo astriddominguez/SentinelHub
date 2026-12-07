@@ -308,7 +308,7 @@ class Settings(BaseSettings):
 
     @computed_field  # type: ignore[prop-decorator]
     @cached_property
-    def SECURITY_USER_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
+    def SECURITY_VIEWER_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
         return (
             *self.SECURITY_NO_AUTH_PATHS,
             # AUTHENTICATION
@@ -326,14 +326,14 @@ class Settings(BaseSettings):
 
     @computed_field  # type: ignore[prop-decorator]
     @cached_property
-    def SECURITY_MANAGER_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
-        return (*self.SECURITY_USER_ALLOWED_PATHS,)
+    def SECURITY_ANALYST_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
+        return (*self.SECURITY_VIEWER_ALLOWED_PATHS,)
 
     @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def SECURITY_ADMIN_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
         return (
-            *self.SECURITY_MANAGER_ALLOWED_PATHS,
+            *self.SECURITY_ANALYST_ALLOWED_PATHS,
             # HEALTH
             _path_rule("/api/v1/alembic-version/", "GET"),
             _path_rule("/api/v1/alembic-version", "GET"),

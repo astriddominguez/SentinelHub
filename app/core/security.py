@@ -684,10 +684,10 @@ def _has_access_to_endpoint(path: str, method: str, role: Role | None = None) ->
             paths = settings.SECURITY_NO_AUTH_PATHS
         elif role == Role.ADMIN:
             paths = settings.SECURITY_ADMIN_ALLOWED_PATHS
-        elif role == Role.MANAGER:
-            paths = settings.SECURITY_MANAGER_ALLOWED_PATHS
+        elif role == Role.ANALYST:
+            paths = settings.SECURITY_ANALYST_ALLOWED_PATHS
         else:
-            paths = settings.SECURITY_USER_ALLOWED_PATHS
+            paths = settings.SECURITY_VIEWER_ALLOWED_PATHS
 
         if _match_path_rules(paths, path, method):
             logger.debug(
@@ -751,16 +751,16 @@ async def authenticate_user(
         raise AuthenticationException()
 
 
-async def authenticate_manager(
+async def authenticate_analyst(
     request: Request,
     authentication: Authentication = Depends(_resolve_access_token_authentication),
 ) -> Authentication:
     try:
         logger.debug(
-            f"Authenticating manager for endpoint '{request.url.path}' with method '{request.method}'."
+            f"Authenticating analyst for endpoint '{request.url.path}' with method '{request.method}'."
         )
 
-        if authentication.refresh_token.access_token.permission == Role.USER:
+        if authentication.refresh_token.access_token.permission == Role.VIEWER:
             logger.info(
                 f"User '{authentication.user.email}' attempted to access endpoint '{request.url.path}' with method '{request.method}' with insufficient permissions. Raising authentication exception."
             )
@@ -769,14 +769,14 @@ async def authenticate_manager(
         _assert_endpoint_access(request, authentication)
 
         logger.debug(
-            f"Manager '{authentication.user.email}' authenticated successfully."
+            f"Analyst '{authentication.user.email}' authenticated successfully."
         )
         return authentication
     except StandardException:
         raise
     except Exception as e:
         logger.opt(exception=e).error(
-            "An error occurred during manager authentication process."
+            "An error occurred during analyst authentication process."
         )
         raise AuthenticationException()
 

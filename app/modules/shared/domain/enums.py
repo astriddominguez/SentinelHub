@@ -51,8 +51,8 @@ class ResponseMessages(Enum):
 
 class Role(str, Enum):
     ADMIN = "admin"
-    MANAGER = "manager"
-    USER = "user"
+    ANALYST = "analyst"
+    VIEWER = "viewer"
 
 
 class SortOrder(str, Enum):

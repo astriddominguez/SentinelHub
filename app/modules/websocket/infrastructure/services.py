@@ -155,10 +155,10 @@ class ConnectionManager(IConnectionManagerService):
             sent_count = 0
             for ws, info in list(self.active_connections.items()):
                 should_send = (
-                    minimum_role == Role.USER
+                    minimum_role == Role.VIEWER
                     or (
-                        minimum_role == Role.MANAGER
-                        and info.role in (Role.MANAGER, Role.ADMIN)
+                        minimum_role == Role.ANALYST
+                        and info.role in (Role.ANALYST, Role.ADMIN)
                     )
                     or (minimum_role == Role.ADMIN and info.role == Role.ADMIN)
                 )

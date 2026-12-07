@@ -166,7 +166,7 @@ class AccessToken:
     token: str | None = field(default=None, repr=False, compare=False)
     hashed_jti: str | None = field(default=None, repr=False, compare=True)
     previous_hashed_jti: str | None = field(default=None, repr=False, compare=True)
-    permission: Role = field(default=Role.USER, repr=False, compare=False)
+    permission: Role = field(default=Role.VIEWER, repr=False, compare=False)
 
     # Application generated fields
     id: UUID | None = field(default=None, repr=True, compare=True)

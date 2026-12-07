@@ -1,6 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import UTC, datetime
 
 from app.modules.notification.domain.enums import (
     NotificationSortField,
@@ -68,7 +67,7 @@ class Notification(BaseEntity):
 
     def mark_as_read(self) -> None:
         self.is_read = True
-        self.read_at = datetime.now(tz=ZoneInfo("America/Sao_Paulo"))
+        self.read_at = datetime.now(tz=UTC)
 
 
 @dataclass(kw_only=True, slots=True)

@@ -3,7 +3,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from app.modules.shared.application.utils import BRASILIA_TZ
+from app.modules.shared.application.utils import APP_TIMEZONE
 from app.modules.shared.domain.enums import Role
 from app.modules.shared.presentation.schemas import (
     CreateResponse as CreateResponse,  # noqa: PLC0414
@@ -122,7 +122,7 @@ class CreateRequest(BaseModel):
     @field_validator("birthdate")
     @classmethod
     def validate_birthdate(cls, request: date) -> date:
-        today = datetime.now(BRASILIA_TZ).date()
+        today = datetime.now(APP_TIMEZONE).date()
         min_year = date(1900, 1, 1)
         if request > today:
             raise ValueError("Birthdate cannot be a future date.")
@@ -284,7 +284,7 @@ class MeResponse(BaseModel):
     role: Role = Field(
         title="User Role (Required)",
         description="The role of the user in the system.",
-        examples=[Role.ADMIN.value, Role.MANAGER.value],
+        examples=[Role.ADMIN.value, Role.ANALYST.value],
         json_schema_extra={
             "example": Role.ADMIN.value,
             "readOnly": True,
@@ -341,7 +341,7 @@ class MeResponse(BaseModel):
                     "birthdate": "2000-12-31",
                     "email": "jane.smith@email.com",
                     "phone": "+18005550199",
-                    "role": Role.USER.value,
+                    "role": Role.VIEWER.value,
                     "created_at": "2024-05-01T15:30:00+00:00",
                 },
             ],
