@@ -291,23 +291,23 @@ Tipos de evento sugeridos (enum `EventType` en `event/domain/enums.py`): `login_
 
 ### Tareas
 
-- [ ] Crear el proyecto con uv (o con tu plantilla de Copier/Cookiecutter) con la estructura de módulos y capas.
-- [ ] Configurar Ruff, mypy, pytest y pre-commit.
+- [X] Crear el proyecto con uv (o con tu plantilla de Copier/Cookiecutter) con la estructura de módulos y capas.
+- [X] Configurar Ruff, mypy, pytest y pre-commit.
 - [ ] `docker-compose.yaml` con la API, PostgreSQL, MongoDB y Redis, cada servicio con `healthcheck`.
-- [ ] Configuración con variables de entorno (`pydantic-settings` + `.env`) en `app/core/settings.py`.
-- [ ] Conexiones en `app/core/` (`database.py`, `mongo.py`, `cache.py`), abiertas y cerradas en el `lifespan`.
-- [ ] MongoDB con un **usuario propio de la app** con permisos mínimos (`readWrite` solo sobre su base de datos); el usuario root no lo usa la API.
-- [ ] Módulo `user`: entidad `User`, modelo `users` y primera migración con Alembic.
-- [ ] Módulo `authentication`: registro y login. Contraseñas con **argon2**.
-- [ ] Tokens **JWT** de acceso con caducidad.
-- [ ] Roles `admin`, `analyst` y `viewer`, con una dependencia de FastAPI que compruebe permisos.
+- [X] Configuración con variables de entorno (`pydantic-settings` + `.env`) en `app/core/settings.py`.
+- [X] Conexiones en `app/core/` (`database.py`, `mongo.py`, `cache.py`), abiertas y cerradas en el `lifespan`.
+- [X] MongoDB con un **usuario propio de la app** con permisos mínimos (`readWrite` solo sobre su base de datos); el usuario root no lo usa la API.
+- [X] Módulo `user`: entidad `User`, modelo `users` y primera migración con Alembic.
+- [X] Módulo `authentication`: registro y login. Contraseñas con **argon2**.
+- [X] Tokens **JWT** de acceso con caducidad.
+- [X] Roles `admin`, `analyst` y `viewer`, con una dependencia de FastAPI que compruebe permisos.
 - [ ] Módulo `event` con sus cuatro capas:
   - `domain`: entidad `Event` y enum `EventType`.
   - `application`: interfaz `IEventRepository` y casos de uso `CreateEvent` y `ListEvents`.
   - `infrastructure`: `MongoEventRepository`, que implementa `IEventRepository`.
   - `presentation`: `POST /events` (valida con Pydantic y guarda en MongoDB) y `GET /events` (filtros por tipo, usuario y fechas).
 - [ ] Script `generar_eventos.py` que envía eventos falsos a la API.
-- [ ] CI en GitHub Actions: Ruff, mypy y pytest.
+- [X] CI en GitHub Actions: Ruff, mypy y pytest.
 
 ### Criterios de aceptación
 
@@ -381,7 +381,7 @@ Tipos de evento sugeridos (enum `EventType` en `event/domain/enums.py`): `login_
 - [ ] **Rate limiting** con Redis (por ejemplo, 100 peticiones por minuto y usuario), como middleware en `app/core/`. Responde `429` al superarlo.
 - [ ] **Índices** en PostgreSQL para las consultas más usadas. Compara antes y después con `EXPLAIN ANALYZE` y apunta los resultados en `docs/decisiones.md`.
 - [ ] Índices en MongoDB para las búsquedas de eventos (por `timestamp`, `user`, `type`), creados por `MongoEventRepository` en `event/infrastructure/`.
-- [ ] Logs estructurados en JSON.
+- [X] Logs estructurados en JSON.
 - [ ] Endpoint `/health` (módulo `health`) que compruebe la conexión con las tres bases de datos.
 - [ ] Escaneo de seguridad en el CI: **bandit** (código) y **pip-audit** (dependencias).
 - [ ] Dockerfile multi-stage con **usuario no root**.
