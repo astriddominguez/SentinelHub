@@ -63,7 +63,7 @@ class Key(BaseEntity):
         if errors:
             raise DomainErrors(errors)
 
-    def deactivate(self, updated_by: User) -> None:
+    def deactivate(self, updated_by: User) -> None:  # type: ignore[override]
         super().deactivate()
         self.updated_by = updated_by
 

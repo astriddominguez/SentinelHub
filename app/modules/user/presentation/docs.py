@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from typing import Any
 
 from app.modules.shared.domain.enums import ResponseMessages, Role
 from app.modules.shared.presentation.schemas import StandardResponse
@@ -6,7 +7,7 @@ from app.modules.user.domain.enums import Gender
 from app.modules.user.presentation.schemas import CreateResponse, MeResponse
 
 # MODULE DOCS
-router_docs = {
+router_docs: dict[str, Any] = {
     "prefix": "/api/v1/user",
     "tags": ["User"],
     "responses": {
@@ -212,7 +213,7 @@ router_docs = {
 }
 
 # ENDPOINT DOCS
-create_docs = {
+create_docs: dict[str, Any] = {
     "summary": "Endpoint to create a new user.",
     "description": "Create a new user in the system with the provided details. "
     "Public endpoint — no authentication is required.",
@@ -248,7 +249,7 @@ create_docs = {
 }
 
 
-me_docs = {
+me_docs: dict[str, Any] = {
     "summary": "Endpoint to get the details of the authenticated user.",
     "description": "Get the details of the authenticated user.",
     "response_description": "The response contains the details of the authenticated user.",

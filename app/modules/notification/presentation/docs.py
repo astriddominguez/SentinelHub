@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from typing import Any
 
 from app.modules.notification.domain.enums import NotificationType
 from app.modules.notification.presentation.schemas import GetAllNotificationsResponse
@@ -6,7 +7,7 @@ from app.modules.shared.domain.enums import ResponseMessages
 from app.modules.shared.presentation.schemas import StandardResponse, UpdateResponse
 
 # MODULE DOCS
-router_docs = {
+router_docs: dict[str, Any] = {
     "prefix": "/api/v1/notification",
     "tags": ["Notification"],
     "responses": {
@@ -213,7 +214,7 @@ router_docs = {
 
 # ENDPOINT DOCS
 # UPDATE
-mark_as_read_docs = {
+mark_as_read_docs: dict[str, Any] = {
     "summary": "Endpoint to mark a notification as read.",
     "description": "Mark a specific notification as read for the authenticated user. Verifies existence and ownership before updating the read status and timestamp.",
     "response_description": "Confirmation that the notification was marked as read successfully.",
@@ -273,7 +274,7 @@ mark_as_read_docs = {
 }
 
 # READ
-get_all_docs = {
+get_all_docs: dict[str, Any] = {
     "summary": "Endpoint to retrieve all notifications for the authenticated user.",
     "description": "Retrieve all active notifications belonging to the authenticated user, sorted and paginated.",
     "response_description": "A paginated list of notifications with their type, title, body, read status, and optional redirect URL.",

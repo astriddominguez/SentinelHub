@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from typing import Any
 
 from app.modules.key.presentation.schemas import (
     CreateKeyResponse,
@@ -14,7 +15,7 @@ from app.modules.shared.presentation.schemas import (
 )
 
 # MODULE DOCS
-router_docs = {
+router_docs: dict[str, Any] = {
     "prefix": "/api/v1/key",
     "tags": ["Key"],
     "responses": {
@@ -221,7 +222,7 @@ router_docs = {
 
 # ENDPOINT DOCS
 # CREATE
-create_docs = {
+create_docs: dict[str, Any] = {
     "summary": "Endpoint to create a new API key (admin only).",
     "description": (
         "Create a new API key owned by the authenticated administrator. The raw secret is "
@@ -288,7 +289,7 @@ create_docs = {
 }
 
 # READ
-get_all_docs = {
+get_all_docs: dict[str, Any] = {
     "summary": "Endpoint to retrieve all API keys (admin only).",
     "description": (
         "Retrieve all active API keys registered in the system, paginated. Requires an "
@@ -344,7 +345,7 @@ get_all_docs = {
 }
 
 # READ
-get_docs = {
+get_docs: dict[str, Any] = {
     "summary": "Endpoint to retrieve a single API key by its identifier (admin only).",
     "description": (
         "Retrieve all stored data of a single API key by its identifier. The secret hash is "
@@ -421,7 +422,7 @@ get_docs = {
 }
 
 # UPDATE
-update_docs = {
+update_docs: dict[str, Any] = {
     "summary": "Endpoint to update an existing API key (admin only).",
     "description": (
         "Update the name and/or description of an existing active API key. Requires an "
@@ -509,7 +510,7 @@ update_docs = {
     },
 }
 
-rotate_docs = {
+rotate_docs: dict[str, Any] = {
     "summary": "Endpoint to rotate an existing API key secret (admin only).",
     "description": (
         "Generate a new secret for an existing active API key, revoking the previous one "
@@ -578,7 +579,7 @@ rotate_docs = {
 }
 
 # DELETE
-delete_docs = {
+delete_docs: dict[str, Any] = {
     "summary": "Endpoint to delete an API key (admin only).",
     "description": (
         "Soft-delete (deactivate) an existing active API key by its identifier. The key is marked "

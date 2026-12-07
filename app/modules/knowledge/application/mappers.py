@@ -1,4 +1,6 @@
 import math
+from collections.abc import Sequence
+from typing import Any
 from uuid import UUID
 
 from automapper import mapper
@@ -71,8 +73,8 @@ def update_entity_mapper(
 ) -> Knowledge:
     return Knowledge(
         id=id,
-        name=payload.name if "name" in payload.model_fields_set else UNSET,
-        description=payload.description
+        name=payload.name if "name" in payload.model_fields_set else UNSET,  # type: ignore[arg-type]
+        description=payload.description  # type: ignore[arg-type]
         if "description" in payload.model_fields_set
         else UNSET,
         updated_by=authentication.user,
@@ -133,7 +135,7 @@ def model_entity_mapper(model: KnowledgeModel) -> Knowledge:
     )
 
 
-def models_knowledge_list_mapper(rows: list) -> KnowledgeList:
+def models_knowledge_list_mapper(rows: Sequence[Any]) -> KnowledgeList:
     return KnowledgeList(
         items=[model_entity_mapper(row[0]) for row in rows],
         total=rows[0][1] if rows else 0,

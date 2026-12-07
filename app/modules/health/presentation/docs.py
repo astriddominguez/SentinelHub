@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from typing import Any
 
 from fastapi.responses import RedirectResponse
 
@@ -11,7 +12,7 @@ from app.modules.shared.domain.enums import ResponseMessages
 from app.modules.shared.presentation.schemas import StandardResponse
 
 # MODULE DOCS
-router_docs = {
+router_docs: dict[str, Any] = {
     "prefix": "",
     "tags": ["Health"],
     "responses": {
@@ -92,7 +93,7 @@ router_docs = {
 }
 
 # ENDPOINT DOCS
-health_docs = {
+health_docs: dict[str, Any] = {
     "summary": "Endpoint for checking the health of the application",
     "description": "This endpoint is used to verify that the application is running and healthy. It returns a simple status message.",
     "response_description": "Returns a status message indicating the health of the application.",
@@ -125,7 +126,7 @@ health_docs = {
     },
 }
 
-redirect_docs = {
+redirect_docs: dict[str, Any] = {
     "summary": "Redirects root path to FastAPI documentation",
     "description": "This endpoint redirects the root path to the FastAPI documentation page.",
     "response_description": "Redirects to the FastAPI documentation page.",
@@ -159,7 +160,7 @@ redirect_docs = {
     },
 }
 
-alembic_version_docs = {
+alembic_version_docs: dict[str, Any] = {
     "summary": "Endpoint to retrieve the current Alembic migration version.",
     "description": "Retrieve the current Alembic database migration version identifier. This endpoint provides information about the current state of database migrations.",
     "response_description": "The response contains the current Alembic version identifier.",

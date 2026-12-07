@@ -1,11 +1,12 @@
 from http import HTTPStatus
+from typing import Any
 
 from app.modules.example.presentation.schemas import ExampleResponse
 from app.modules.shared.domain.enums import ResponseMessages
 from app.modules.shared.presentation.schemas import StandardResponse
 
 # MODULE DOCS
-example_docs = {
+example_docs: dict[str, Any] = {
     "prefix": "/api/v1/example",
     "tags": ["Example"],
     "responses": {
@@ -161,7 +162,7 @@ example_docs = {
 }
 
 # ENDPOINT DOCS
-example_request_docs = {
+example_request_docs: dict[str, Any] = {
     "summary": "Endpoint Example",
     "description": "This endpoint returns a greeting message.",
     "response_description": "Returns a greeting message.",

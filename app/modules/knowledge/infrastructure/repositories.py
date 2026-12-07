@@ -2,7 +2,10 @@ from loguru import logger
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.knowledge.application.exceptions import KnowledgeException
+from app.modules.knowledge.application.exceptions import (
+    KnowledgeException,
+    KnowledgeNotFoundException,
+)
 from app.modules.knowledge.application.interfaces import IKnowledgeRepository
 from app.modules.knowledge.application.mappers import (
     entity_model_mapper,
@@ -152,6 +155,8 @@ class PostgresKnowledgeRepository(IKnowledgeRepository):
             )
 
             model = await self.session.get(KnowledgeModel, knowledge.id)
+            if model is None:
+                raise KnowledgeNotFoundException(str(knowledge.id))
 
             model.name = knowledge.name
             model.description = knowledge.description

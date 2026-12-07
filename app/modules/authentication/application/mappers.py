@@ -137,7 +137,7 @@ def _refresh_token_model_to_entity(
         created_at=model.created_at,
         updated_at=model.updated_at,
         expires_at=model.expires_at,
-        access_token=access_token,
+        access_token=access_token,  # type: ignore[arg-type]
     )
     refresh.revoked = model.revoked
     refresh.revoked_at = model.revoked_at
@@ -170,7 +170,7 @@ def _authentication_model_to_entity(model: AuthenticationModel) -> Authenticatio
         created_at=model.created_at,
         last_updated_at=model.last_updated_at,
         user=mapped_user if mapped_user else User(),
-        refresh_token=refresh_token,
+        refresh_token=refresh_token,  # type: ignore[arg-type]
     )
     authentication.blacklisted = model.blacklisted
     return authentication
@@ -355,23 +355,23 @@ def entity_cache_mapper(authentication: Authentication) -> str:
 
 def _user_cache_to_entity(data: dict) -> User:
     user = User(
-        id=UUID(data["id"]) if data["id"] else None,
-        name=Name(
+        id=UUID(data["id"]) if data["id"] else None,  # type: ignore[arg-type]
+        name=Name(  # type: ignore[arg-type]
             first_name=data["first_name"],
             last_name=data["last_name"],
             preferred_name=data["preferred_name"],
         )
         if data["first_name"]
         else None,
-        gender=Gender(data["gender"]) if data["gender"] else None,
-        birthdate=date.fromisoformat(data["birthdate"]) if data["birthdate"] else None,
+        gender=Gender(data["gender"]) if data["gender"] else None,  # type: ignore[arg-type]
+        birthdate=date.fromisoformat(data["birthdate"]) if data["birthdate"] else None,  # type: ignore[arg-type]
         email=data["email"],
         phone=data["phone"],
         role=Role(data["role"]) if data["role"] else Role.USER,
-        created_at=datetime.fromisoformat(data["created_at"])
+        created_at=datetime.fromisoformat(data["created_at"])  # type: ignore[arg-type]
         if data["created_at"]
         else None,
-        updated_at=datetime.fromisoformat(data["updated_at"])
+        updated_at=datetime.fromisoformat(data["updated_at"])  # type: ignore[arg-type]
         if data["updated_at"]
         else None,
     )
@@ -385,10 +385,10 @@ def _access_token_cache_to_entity(data: dict) -> AccessToken:
         hashed_jti=data["hashed_jti"],
         previous_hashed_jti=data["previous_hashed_jti"],
         permission=Role(data["permission"]) if data["permission"] else Role.USER,
-        created_at=datetime.fromisoformat(data["created_at"])
+        created_at=datetime.fromisoformat(data["created_at"])  # type: ignore[arg-type]
         if data["created_at"]
         else None,
-        expires_at=datetime.fromisoformat(data["expires_at"])
+        expires_at=datetime.fromisoformat(data["expires_at"])  # type: ignore[arg-type]
         if data["expires_at"]
         else None,
     )
@@ -404,16 +404,16 @@ def _refresh_token_cache_to_entity(data: dict) -> RefreshToken:
         id=UUID(data["id"]) if data["id"] else None,
         hashed_jti=data["hashed_jti"],
         previous_hashed_jti=data["previous_hashed_jti"],
-        created_at=datetime.fromisoformat(data["created_at"])
+        created_at=datetime.fromisoformat(data["created_at"])  # type: ignore[arg-type]
         if data["created_at"]
         else None,
-        updated_at=datetime.fromisoformat(data["updated_at"])
+        updated_at=datetime.fromisoformat(data["updated_at"])  # type: ignore[arg-type]
         if data["updated_at"]
         else None,
-        expires_at=datetime.fromisoformat(data["expires_at"])
+        expires_at=datetime.fromisoformat(data["expires_at"])  # type: ignore[arg-type]
         if data["expires_at"]
         else None,
-        access_token=_access_token_cache_to_entity(data["access_token"])
+        access_token=_access_token_cache_to_entity(data["access_token"])  # type: ignore[arg-type]
         if data["access_token"]
         else None,
     )
@@ -424,7 +424,7 @@ def _refresh_token_cache_to_entity(data: dict) -> RefreshToken:
     return refresh
 
 
-def cache_entity_mapper(raw: str) -> Authentication:
+def cache_entity_mapper(raw: str | bytes) -> Authentication:
     data = json.loads(raw)
 
     authentication = Authentication(
@@ -437,14 +437,14 @@ def cache_entity_mapper(raw: str) -> Authentication:
         accept_encoding=data["accept_encoding"],
         origin=data["origin"],
         referer=data["referer"],
-        created_at=datetime.fromisoformat(data["created_at"])
+        created_at=datetime.fromisoformat(data["created_at"])  # type: ignore[arg-type]
         if data["created_at"]
         else None,
         last_updated_at=datetime.fromisoformat(data["last_updated_at"])
         if data["last_updated_at"]
         else None,
         user=_user_cache_to_entity(data["user"]) if data["user"] else User(),
-        refresh_token=_refresh_token_cache_to_entity(data["refresh_token"])
+        refresh_token=_refresh_token_cache_to_entity(data["refresh_token"])  # type: ignore[arg-type]
         if data["refresh_token"]
         else None,
     )

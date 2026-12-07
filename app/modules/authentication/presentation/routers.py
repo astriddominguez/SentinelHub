@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal, cast
 
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.security import OAuth2PasswordRequestFormStrict
@@ -43,6 +43,10 @@ from app.modules.shared.application.exceptions import (
 from app.modules.shared.domain.entities import DomainError
 from app.modules.user.application.exceptions import CookieManagementException
 
+COOKIES_SAME_SITE = cast(
+    Literal["lax", "strict", "none"], settings.COOKIES_SAME_SITE.value
+)
+
 router = APIRouter(**router_docs)
 
 
@@ -56,7 +60,7 @@ def set_cookies(response: Response, authentication: Authentication) -> None:
             domain=settings.COOKIES_DOMAIN,
             secure=not settings.APPLICATION_ENVIRONMENT_DEBUG,
             httponly=True,
-            samesite=settings.COOKIES_SAME_SITE,
+            samesite=COOKIES_SAME_SITE,
         )
 
         response.set_cookie(
@@ -69,7 +73,7 @@ def set_cookies(response: Response, authentication: Authentication) -> None:
             domain=settings.COOKIES_DOMAIN,
             secure=not settings.APPLICATION_ENVIRONMENT_DEBUG,
             httponly=True,
-            samesite=settings.COOKIES_SAME_SITE,
+            samesite=COOKIES_SAME_SITE,
         )
 
         response.set_cookie(
@@ -82,7 +86,7 @@ def set_cookies(response: Response, authentication: Authentication) -> None:
             domain=settings.COOKIES_DOMAIN,
             secure=not settings.APPLICATION_ENVIRONMENT_DEBUG,
             httponly=True,
-            samesite=settings.COOKIES_SAME_SITE,
+            samesite=COOKIES_SAME_SITE,
         )
     except Exception as e:
         logger.opt(exception=e).error("An error occurred in the set_cookies function.")
@@ -97,7 +101,7 @@ def delete_cookies(response: Response) -> None:
             domain=settings.COOKIES_DOMAIN,
             secure=not settings.APPLICATION_ENVIRONMENT_DEBUG,
             httponly=True,
-            samesite=settings.COOKIES_SAME_SITE,
+            samesite=COOKIES_SAME_SITE,
         )
 
         response.delete_cookie(
@@ -106,7 +110,7 @@ def delete_cookies(response: Response) -> None:
             domain=settings.COOKIES_DOMAIN,
             secure=not settings.APPLICATION_ENVIRONMENT_DEBUG,
             httponly=True,
-            samesite=settings.COOKIES_SAME_SITE,
+            samesite=COOKIES_SAME_SITE,
         )
 
         response.delete_cookie(
@@ -115,7 +119,7 @@ def delete_cookies(response: Response) -> None:
             domain=settings.COOKIES_DOMAIN,
             secure=not settings.APPLICATION_ENVIRONMENT_DEBUG,
             httponly=True,
-            samesite=settings.COOKIES_SAME_SITE,
+            samesite=COOKIES_SAME_SITE,
         )
     except Exception as e:
         logger.opt(exception=e).error(

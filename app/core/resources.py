@@ -43,9 +43,9 @@ async def startup(app: FastAPI) -> None:
             import ngrok
 
             logger.info("Initializing ngrok")
-            ngrok.set_auth_token(settings.NGROK_AUTH_TOKEN)
+            ngrok.set_auth_token(settings.NGROK_AUTH_TOKEN)  # type: ignore[attr-defined]
 
-            listener = await ngrok.forward(addr=settings.APPLICATION_PORT)
+            listener = await ngrok.forward(addr=settings.APPLICATION_PORT)  # type: ignore[misc]
             logger.info(f"Ngrok initialized successfully, public URL: {listener.url()}")
 
             app.mount("/devtools", StaticFiles(directory="scripts"), name="devtools")

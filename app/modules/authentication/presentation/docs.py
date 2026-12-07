@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from typing import Any
 
 from app.modules.authentication.presentation.schemas import (
     LoginResponse,
@@ -8,7 +9,7 @@ from app.modules.shared.domain.enums import ResponseMessages
 from app.modules.shared.presentation.schemas import StandardResponse
 
 # MODULE DOCS
-router_docs = {
+router_docs: dict[str, Any] = {
     "prefix": "/api/v1/authentication",
     "tags": ["Authentication"],
     "responses": {
@@ -214,7 +215,7 @@ router_docs = {
 }
 
 # ENDPOINT DOCS
-login_docs = {
+login_docs: dict[str, Any] = {
     "summary": "Endpoint to login a user.",
     "description": (
         "Authenticate a user and initiate a login session. "
@@ -256,7 +257,7 @@ login_docs = {
 }
 
 
-refresh_docs = {
+refresh_docs: dict[str, Any] = {
     "summary": "Endpoint to refresh authentication tokens.",
     "description": (
         "Validates the `refresh_token` from HttpOnly cookies using `refresh_tokens` "
@@ -309,7 +310,7 @@ refresh_docs = {
     },
 }
 
-logout_docs = {
+logout_docs: dict[str, Any] = {
     "summary": "Endpoint to logout a user.",
     "description": (
         "Invalidates the authenticated session and removes authentication cookies. "

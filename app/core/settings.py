@@ -175,24 +175,24 @@ class Settings(BaseSettings):
         )
 
     # APPLICATION
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def APPLICATION_ENVIRONMENT_DEBUG(self) -> bool:
         return self.APPLICATION_ENVIRONMENT != ApplicationEnvironment.PRODUCTION.value
 
     # COOKIES
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def COOKIES_ACCESS_TOKEN_MAX_AGE(self) -> int:
         return self.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def COOKIES_REFRESH_TOKEN_MAX_AGE(self) -> int:
         return self.JWT_REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
 
     # JWT
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def JWT_SIGNING_PRIVATE_KEY(self) -> jwk.JWK:
         with open(self.JWT_SIGNING_PRIVATE_KEY_PATH, "rb") as key_file:
@@ -203,7 +203,7 @@ class Settings(BaseSettings):
             password=self.JWT_SIGNING_KEY_PASSWORD.encode("utf-8"),
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def JWT_SIGNING_PUBLIC_KEY(self) -> jwk.JWK:
         with open(self.JWT_SIGNING_PUBLIC_KEY_PATH, "rb") as key_file:
@@ -211,7 +211,7 @@ class Settings(BaseSettings):
 
         return jwk.JWK.from_pem(pem_data)
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def JWT_ENCRYPTION_PRIVATE_KEY(self) -> jwk.JWK:
         with open(self.JWT_ENCRYPTION_PRIVATE_KEY_PATH, "rb") as key_file:
@@ -222,7 +222,7 @@ class Settings(BaseSettings):
             password=self.JWT_ENCRYPTION_KEY_PASSWORD.encode("utf-8"),
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def JWT_ENCRYPTION_PUBLIC_KEY(self) -> jwk.JWK:
         with open(self.JWT_ENCRYPTION_PUBLIC_KEY_PATH, "rb") as key_file:
@@ -231,7 +231,7 @@ class Settings(BaseSettings):
         return jwk.JWK.from_pem(pem_data)
 
     # POSTGRESQL
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def POSTGRESQL_ASYNC_DATABASE_URL(self) -> URL:
         return URL.create(
@@ -243,7 +243,7 @@ class Settings(BaseSettings):
             database=self.POSTGRESQL_DATABASE,
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def POSTGRESQL_DATABASE_URL(self) -> URL:
         return URL.create(
@@ -256,17 +256,16 @@ class Settings(BaseSettings):
         )
 
     # REDIS
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def REDIS_URL(self) -> str:
-
         scheme = "rediss" if self.REDIS_SSL else "redis"
         return (
             f"{scheme}://{self.REDIS_USERNAME}:{self.REDIS_PASSWORD}"
             f"@{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def REDIS_NAMESPACE(self) -> str:
         # Every cache key hangs off this namespace. Bumping REDIS_CACHE_VERSION
@@ -276,7 +275,7 @@ class Settings(BaseSettings):
         return f"{self.REDIS_KEY_PREFIX}:v{self.REDIS_CACHE_VERSION}"
 
     # SECURITY
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def SECURITY_NO_AUTH_PATHS(self) -> tuple[PathRule, ...]:
         return (
@@ -299,7 +298,7 @@ class Settings(BaseSettings):
             _path_rule("/api/v1/websocket/connect", "GET"),
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def SECURITY_USER_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
         return (
@@ -317,7 +316,7 @@ class Settings(BaseSettings):
             _path_rule("/api/v1/notification/{id}", "PATCH"),
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def SECURITY_MANAGER_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
         return (
@@ -333,7 +332,7 @@ class Settings(BaseSettings):
             _path_rule("/api/v1/knowledge", "GET"),
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def SECURITY_ADMIN_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
         return (
@@ -356,7 +355,7 @@ class Settings(BaseSettings):
             _path_rule("/api/v1/key/{id}", "DELETE"),
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def SECURITY_API_KEY_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
         return ()
@@ -374,9 +373,9 @@ class Settings(BaseSettings):
         encryption_public = Path(self.JWT_ENCRYPTION_PUBLIC_KEY_PATH)
 
         if not signing_private.exists() or not signing_public.exists():
-            _key = Ed25519PrivateKey.generate()
+            signing_key = Ed25519PrivateKey.generate()
             signing_private.write_bytes(
-                _key.private_bytes(
+                signing_key.private_bytes(
                     encoding=serialization.Encoding.PEM,
                     format=serialization.PrivateFormat.PKCS8,
                     encryption_algorithm=serialization.BestAvailableEncryption(
@@ -385,16 +384,16 @@ class Settings(BaseSettings):
                 )
             )
             signing_public.write_bytes(
-                _key.public_key().public_bytes(
+                signing_key.public_key().public_bytes(
                     encoding=serialization.Encoding.PEM,
                     format=serialization.PublicFormat.SubjectPublicKeyInfo,
                 )
             )
 
         if not encryption_private.exists() or not encryption_public.exists():
-            _key = X25519PrivateKey.generate()
+            encryption_key = X25519PrivateKey.generate()
             encryption_private.write_bytes(
-                _key.private_bytes(
+                encryption_key.private_bytes(
                     encoding=serialization.Encoding.PEM,
                     format=serialization.PrivateFormat.PKCS8,
                     encryption_algorithm=serialization.BestAvailableEncryption(
@@ -403,7 +402,7 @@ class Settings(BaseSettings):
                 )
             )
             encryption_public.write_bytes(
-                _key.public_key().public_bytes(
+                encryption_key.public_key().public_bytes(
                     encoding=serialization.Encoding.PEM,
                     format=serialization.PublicFormat.SubjectPublicKeyInfo,
                 )
