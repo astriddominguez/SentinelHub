@@ -1,8 +1,10 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
 
 import pytest
+from pymongo import MongoClient
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import OperationFailure
+from testcontainers.community.mongodb import MongoDbContainer
 
 from app.core.mongo import (
     MongoDocument,
@@ -11,6 +13,11 @@ from app.core.mongo import (
     get_mongo_database_instance,
     init_mongo_client,
 )
+from app.core.settings import settings
+
+MONGO_IMAGE = "mongo:9.0.8"
+APP_USERNAME = "sentinelhub_test_app"
+APP_PASSWORD = "sentinelhub_test_password"
 
 
 @pytest.fixture
@@ -18,8 +25,34 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
+@pytest.fixture(scope="module")
+def mongo_container() -> Iterator[MongoDbContainer]:
+    with MongoDbContainer(MONGO_IMAGE, username="root", password="root") as container:
+        # Same least-privilege user that docker/mongodb/init-app-user.js creates.
+        root_client: MongoClient[MongoDocument]
+        with MongoClient(container.get_connection_url()) as root_client:
+            root_client[settings.MONGODB_DATABASE].command(
+                "createUser",
+                APP_USERNAME,
+                pwd=APP_PASSWORD,
+                roles=[{"role": "readWrite", "db": settings.MONGODB_DATABASE}],
+            )
+        yield container
+
+
 @pytest.fixture
-async def mongo_database() -> AsyncIterator[AsyncDatabase[MongoDocument]]:
+async def mongo_database(
+    mongo_container: MongoDbContainer, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[AsyncDatabase[MongoDocument]]:
+    monkeypatch.setattr(
+        settings, "MONGODB_HOST", mongo_container.get_container_host_ip()
+    )
+    monkeypatch.setattr(
+        settings, "MONGODB_PORT", int(mongo_container.get_exposed_port(27017))
+    )
+    monkeypatch.setattr(settings, "MONGODB_USERNAME", APP_USERNAME)
+    monkeypatch.setattr(settings, "MONGODB_PASSWORD", APP_PASSWORD)
+
     await init_mongo_client()
     try:
         yield get_mongo_database_instance()
