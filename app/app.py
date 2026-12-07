@@ -18,10 +18,8 @@ from app.core.settings import settings
 from app.modules.authentication.presentation.routers import (
     router as authentication_router,
 )
-from app.modules.example.presentation.routers import router as example_router
 from app.modules.health.presentation.routers import router as health_router
 from app.modules.key.presentation.routers import router as key_router
-from app.modules.knowledge.presentation.routers import router as knowledge_router
 from app.modules.notification.presentation.routers import (
     router as notification_router,
 )
@@ -68,10 +66,8 @@ app.add_middleware(DeviceIdMiddleware)
 # ROUTERS
 routers = [
     authentication_router,
-    example_router,
     health_router,
     key_router,
-    knowledge_router,
     notification_router,
     user_router,
     websocket_router,
@@ -105,20 +101,12 @@ def custom_openapi():
                 "description": "Endpoints for user authentication and authorization.",
             },
             {
-                "name": "Example",
-                "description": "Example module for demonstrating application features.",
-            },
-            {
                 "name": "Health",
                 "description": "Endpoints for monitoring the health of the application.",
             },
             {
                 "name": "Key",
                 "description": "Endpoints for managing API keys.",
-            },
-            {
-                "name": "Knowledge",
-                "description": "Endpoints for managing knowledge base resources.",
             },
             {
                 "name": "Notification",

@@ -10,7 +10,6 @@ from app.modules.authentication.infrastructure.models import (
 )
 from app.modules.health.infrastructure.models import AlembicModel
 from app.modules.key.infrastructure.models import KeyModel
-from app.modules.knowledge.infrastructure.models import KnowledgeModel
 from app.modules.notification.infrastructure.models import NotificationModel
 from app.modules.shared.infrastructure.models import Base
 from app.modules.user.infrastructure.models import UserModel
@@ -20,7 +19,6 @@ _ = [
     AlembicModel,
     AuthenticationModel,
     KeyModel,
-    KnowledgeModel,
     NotificationModel,
     RefreshTokenModel,
     UserModel,
