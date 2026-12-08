@@ -5,7 +5,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from app.modules.events.domain.enums import EventType
-from app.modules.shared.domain.entities import DomainErrors
+from app.modules.shared.domain.entities import DomainErrors, PaginatedList
 
 
 @dataclass(kw_only=True, slots=True)
@@ -41,3 +41,8 @@ class Event:
 
         if errors:
             raise DomainErrors(errors)
+
+
+@dataclass(kw_only=True, slots=True)
+class EventList(PaginatedList):
+    items: list[Event] = field(default_factory=list)
