@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
@@ -39,7 +40,7 @@ async def test_create_event_return_event(repository, event):
 
 async def test_list_events_passes_filters_to_repository(repository, event):
     now = datetime.now(UTC)
-    filters = {
+    filters: dict[str, Any] = {
         "pagination": Pagination(),
         "event_type": EventType.LOGIN_FAILED,
         "user": "astriddominguez",
