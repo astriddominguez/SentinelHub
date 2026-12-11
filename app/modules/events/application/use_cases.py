@@ -1,29 +1,75 @@
 from datetime import datetime
+from uuid import UUID
 
-from app.modules.events.application.exceptions import EventInvalidDateRangeException
+from loguru import logger
+
+from app.modules.events.application.exceptions import (
+    EventException,
+    EventIdNotFoundException,
+    EventInvalidDateRangeException,
+)
 from app.modules.events.application.interfaces import IEventRepository
 from app.modules.events.domain.entities import Event, EventList
 from app.modules.events.domain.enums import EventType
-from app.modules.shared.domain.entities import Pagination
+from app.modules.shared.application.exceptions import (
+    DomainException,
+    StandardException,
+)
+from app.modules.shared.domain.entities import DomainError, Pagination
 
 
-class CreateEvent:
-    """Use case for creating an event."""
-
+class EventUseCases:
     def __init__(self, repository: IEventRepository) -> None:
         self.repository = repository
 
-    async def execute(self, event: Event) -> Event:
-        return await self.repository.create(event)
+    # CREATE
+    async def create(self, event: Event) -> Event:
+        try:
+            logger.debug(
+                f"Initializing create event use case for event {event.id} of type '{event.type.value}'."
+            )
 
+            event = await self.repository.create(event)
 
-class ListEvents:
-    """Use case for listing events with optional filters"""
+            logger.debug(
+                f"Create event use case completed successfully for event {event.id}."
+            )
+            return event
+        except StandardException:
+            raise
+        except DomainError as e:
+            raise DomainException(e)
+        except Exception as e:
+            logger.opt(exception=e).error(
+                "An unexpected error occurred during the create event use case."
+            )
+            raise EventException()
 
-    def __init__(self, repository: IEventRepository) -> None:
-        self.repository = repository
+    # READ
+    async def get_by_id(self, event_id: UUID) -> Event:
+        try:
+            logger.debug(f"Initializing get event by id use case for event {event_id}.")
 
-    async def execute(
+            event = await self.repository.get_by_id(event_id)
+            if event is None:
+                logger.info(f"Event with id '{event_id}' not found. Raising exception.")
+                raise EventIdNotFoundException(event_id=str(event_id))
+
+            logger.debug(
+                f"Get event by id use case completed successfully for event {event_id}."
+            )
+            return event
+        except StandardException:
+            raise
+        except DomainError as e:
+            raise DomainException(e)
+        except Exception as e:
+            logger.opt(exception=e).error(
+                "An unexpected error occurred during the get event by id use case."
+            )
+            raise EventException()
+
+    async def get_all(
         self,
         pagination: Pagination,
         event_type: EventType | None = None,
@@ -31,14 +77,33 @@ class ListEvents:
         start_date: datetime | None = None,
         end_date: datetime | None = None,
     ) -> EventList:
+        try:
+            logger.debug("Initializing get all events use case.")
 
-        if start_date and end_date and start_date > end_date:
-            raise EventInvalidDateRangeException()
+            if start_date and end_date and start_date > end_date:
+                logger.info(
+                    "Start date is later than end date. Raising invalid date range exception."
+                )
+                raise EventInvalidDateRangeException()
 
-        return await self.repository.get_filtered(
-            pagination=pagination,
-            event_type=event_type,
-            user=user,
-            start_date=start_date,
-            end_date=end_date,
-        )
+            event_list = await self.repository.get_filtered(
+                pagination=pagination,
+                event_type=event_type,
+                user=user,
+                start_date=start_date,
+                end_date=end_date,
+            )
+
+            logger.debug(
+                f"Get all events use case completed. Found {len(event_list.items)} of {event_list.total} total."
+            )
+            return event_list
+        except StandardException:
+            raise
+        except DomainError as e:
+            raise DomainException(e)
+        except Exception as e:
+            logger.opt(exception=e).error(
+                "An unexpected error occurred during the get all events use case."
+            )
+            raise EventException()
