@@ -53,7 +53,7 @@ router = APIRouter(**router_docs)
 
 # CREATE
 @router.post("/", **create_docs)
-@router.post("", include_in_schema=False)
+@router.post("", include_in_schema=False, status_code=create_docs["status_code"])
 async def create(
     payload: CreateRequest,
     authentication: Annotated[Authentication, Depends(authenticate_admin)],

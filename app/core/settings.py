@@ -132,8 +132,6 @@ class Settings(BaseSettings):
     SECURITY_ALLOW_HEADERS: list[str]
     SECURITY_ALLOW_METHODS: list[str]
     SECURITY_EMAIL_ALLOWED_DOMAINS: list[str]
-    SECURITY_ADMIN_EMAIL: str
-    SECURITY_ADMIN_PASSWORD: str
 
     # GENERAL
     @field_validator("*", mode="before")
@@ -182,7 +180,8 @@ class Settings(BaseSettings):
 
         raise ValueError(
             "Invalid APPLICATION_ENVIRONMENT. Allowed values: "
-            "'dev', 'homolog', 'production'."
+            + ", ".join(f"'{e.value}'" for e in ApplicationEnvironment)
+            + "."
         )
 
     # APPLICATION

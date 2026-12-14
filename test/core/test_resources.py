@@ -59,3 +59,16 @@ async def test_startup_fails_if_mongo_is_down(
     mocked_resources[
         "close_database_client"
     ].assert_awaited_once()  # lo ya abierto se cierra
+
+
+@pytest.mark.anyio
+async def test_shutdown_closes_every_client_even_if_one_fails(
+    mocked_resources: dict[str, AsyncMock],
+) -> None:
+    mocked_resources["close_mongo_client"].side_effect = ConnectionError("mongo down")
+
+    with pytest.raises(ConnectionError):
+        await resources.shutdown(FastAPI())
+
+    mocked_resources["close_cache_client"].assert_awaited_once()
+    mocked_resources["close_database_client"].assert_awaited_once()

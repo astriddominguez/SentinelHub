@@ -90,17 +90,17 @@ components:
       payload:
         $ref: "#/components/schemas/WebSocketMessageResponse"
       examples:
-        - name: KnowledgeCreated
-          summary: Knowledge base creation notification
+        - name: CriticalAlert
+          summary: Security alert notification
           payload:
             message_type: notification
             body:
               id: "550e8400-e29b-41d4-a716-446655440000"
               created_at: "2025-01-15T10:30:00Z"
-              notification_type: knowledge_created
-              title: "Knowledge base created"
-              body: "The knowledge base 'ML Fundamentals' was created successfully."
-              redirect_url: "https://app.example.com/knowledge/550e8400"
+              notification_type: system_alert
+              title: "Critical alert detected"
+              body: "Brute force attack detected against user 'jdoe'."
+              redirect_url: "https://app.example.com/alerts/550e8400"
         - name: SystemAlert
           summary: System alert notification
           payload:
@@ -159,26 +159,23 @@ components:
         notification_type:
           type: string
           enum:
-            - knowledge_created
-            - knowledge_updated
-            - knowledge_deleted
             - system_alert
           description: Event category that triggered this notification.
-          example: knowledge_created
+          example: system_alert
         title:
           type: string
           minLength: 3
           maxLength: 150
           description: Short human-readable title.
-          example: "Knowledge base created"
+          example: "Critical alert detected"
         body:
           type: string
           minLength: 1
           maxLength: 1000
           description: Full text content of the notification.
-          example: "The knowledge base 'ML Fundamentals' was created successfully."
+          example: "Brute force attack detected against user 'jdoe'."
         redirect_url:
           type: string
           nullable: true
           description: Optional deep-link URL for direct navigation from the notification.
-          example: "https://app.example.com/knowledge/550e8400"
+          example: "https://app.example.com/alerts/550e8400"
