@@ -142,10 +142,10 @@ connect_ws_docs: dict[str, Any] = {
         '  "body": {\n'
         '    "id": "550e8400-e29b-41d4-a716-446655440000",\n'
         '    "created_at": "2025-01-15T10:30:00Z",\n'
-        '    "notification_type": "knowledge_created",\n'
-        '    "title": "Knowledge base created",\n'
-        '    "body": "The knowledge base \'ML Fundamentals\' was created successfully.",\n'
-        '    "redirect_url": "https://app.example.com/knowledge/550e8400"\n'
+        '    "notification_type": "system_alert",\n'
+        '    "title": "Critical alert detected",\n'
+        '    "body": "Brute force attack detected against user \'jdoe\'.",\n'
+        '    "redirect_url": "https://app.example.com/alerts/550e8400"\n'
         "  }\n"
         "}\n"
         "```\n\n"
@@ -166,22 +166,22 @@ connect_ws_docs: dict[str, Any] = {
             "content": {
                 "application/json": {
                     "examples": {
-                        "Notification — knowledge_created": {
-                            "summary": "Notification: knowledge base created",
+                        "Notification — critical alert": {
+                            "summary": "Notification: critical alert detected",
                             "value": {
                                 "message_type": WebSocketMessageType.NOTIFICATION.value,
                                 "body": {
                                     "id": "550e8400-e29b-41d4-a716-446655440000",
                                     "created_at": "2025-01-15T10:30:00Z",
-                                    "notification_type": "knowledge_created",
-                                    "title": "Knowledge base created",
-                                    "body": "The knowledge base 'ML Fundamentals' was created successfully.",
-                                    "redirect_url": "https://app.example.com/knowledge/550e8400",
+                                    "notification_type": "system_alert",
+                                    "title": "Critical alert detected",
+                                    "body": "Brute force attack detected against user 'jdoe'.",
+                                    "redirect_url": "https://app.example.com/alerts/550e8400",
                                 },
                             },
                         },
-                        "Notification — system_alert": {
-                            "summary": "Notification: system alert",
+                        "Notification — maintenance": {
+                            "summary": "Notification: scheduled maintenance",
                             "value": {
                                 "message_type": WebSocketMessageType.NOTIFICATION.value,
                                 "body": {

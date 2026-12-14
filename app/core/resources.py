@@ -86,21 +86,26 @@ async def startup(app: FastAPI) -> None:
 
 
 async def shutdown(_app: FastAPI) -> None:
-    try:
-        logger.info("Shutting down application...")
+    logger.info("Shutting down application...")
 
-        await close_mongo_client()
-        logger.info("MongoDB client closed successfully.")
+    # Each client is closed on its own: a failure closing one must not leave the
+    # others open. The first error is raised once every client has been tried.
+    first_error: Exception | None = None
+    for name, close in (
+        ("MongoDB", close_mongo_client),
+        ("Cache", close_cache_client),
+        ("Database", close_database_client),
+    ):
+        try:
+            await close()
+            logger.info(f"{name} client closed successfully.")
+        except Exception as e:
+            logger.opt(exception=e).error(
+                f"An error occurred while closing the {name} client."
+            )
+            first_error = first_error or e
 
-        await close_cache_client()
-        logger.info("Cache client closed successfully.")
+    if first_error is not None:
+        raise first_error
 
-        await close_database_client()
-        logger.info("Database client closed successfully.")
-
-        logger.info(f"{settings.APPLICATION_TITLE} has been shut down successfully.")
-    except Exception as e:
-        logger.opt(exception=e).error(
-            f"An error occurred during shutdown of {settings.APPLICATION_TITLE}."
-        )
-        raise
+    logger.info(f"{settings.APPLICATION_TITLE} has been shut down successfully.")

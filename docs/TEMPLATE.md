@@ -1,3 +1,5 @@
+> **Nota:** este documento es el README de la plantilla original sobre la que se construyó SentinelHub. Se conserva como referencia; la documentación del proyecto está en [arquitectura.md](arquitectura.md) y en el [README](../README.md).
+
 <div align="center">
 
 # FastAPI Clean Architecture and DDD Template
@@ -13,14 +15,14 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![uv](https://img.shields.io/badge/uv-package%20manager-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 [![Ruff](https://img.shields.io/badge/Ruff-linted-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 [![Stars](https://img.shields.io/github/stars/BrunoTanabe/fastapi-clean-architecture-ddd-template?style=flat&logo=github)](https://github.com/BrunoTanabe/fastapi-clean-architecture-ddd-template/stargazers)
 [![Forks](https://img.shields.io/github/forks/BrunoTanabe/fastapi-clean-architecture-ddd-template?style=flat&logo=github)](https://github.com/BrunoTanabe/fastapi-clean-architecture-ddd-template/network/members)
 [![Issues](https://img.shields.io/github/issues/BrunoTanabe/fastapi-clean-architecture-ddd-template?style=flat&logo=github)](https://github.com/BrunoTanabe/fastapi-clean-architecture-ddd-template/issues)
 [![Last commit](https://img.shields.io/github/last-commit/BrunoTanabe/fastapi-clean-architecture-ddd-template?style=flat&logo=github)](https://github.com/BrunoTanabe/fastapi-clean-architecture-ddd-template/commits)
 
-**English** · [Português](README-PTBR.md)
+**English** · Português (not included in this repository)
 
 </div>
 
@@ -133,7 +135,7 @@ curl http://localhost:8000/api/v1/user/me/ -b cookies.txt
 
 > [!TIP]
 > A Postman collection covering every endpoint lives at
-> [`docs/`](docs/). Import it, then fill in the `admin_email` and `admin_password`
+> [`docs/`](./). Import it, then fill in the `admin_email` and `admin_password`
 > collection variables.
 
 ---
@@ -953,7 +955,6 @@ persistence and an LRU eviction policy.
 |---|---|
 | `scripts/create_module.py` | Interactive generator for the four-layer module skeleton |
 | `scripts/generate_secret.py` | A 32-byte hex secret for the HMAC fingerprint settings |
-| `scripts/generate_fernet.py` | A Fernet key |
 | `scripts/directory_tree.py` | Writes the project tree to `scripts/directory_tree.txt` |
 | `scripts/websocket_test.html` | Browser WebSocket client — served at `/devtools/` in dev |
 | `scripts/asyncapi.yaml` | AsyncAPI 2.6 spec for the WebSocket channel |
@@ -1225,7 +1226,7 @@ pattern in a single module.
 
 ## License
 
-Released under the [MIT License](LICENSE). © 2025 Bruno Tanabe.
+Released under the [MIT License](../LICENSE). © 2025 Bruno Tanabe.
 
 <div align="center">
 

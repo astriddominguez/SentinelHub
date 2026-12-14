@@ -3,7 +3,7 @@ import re
 from app.core.settings import settings
 from app.modules.shared.domain.entities import DomainError
 
-# Allowed characters for resource-style names (e.g. knowledge bases, API keys):
+# Allowed characters for resource-style names (e.g. API keys):
 # letters (including accented), digits, spaces, hyphens, and underscores.
 RESOURCE_NAME_PATTERN = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ0-9\s\-_]+$")
 

@@ -301,10 +301,10 @@ get_all_docs: dict[str, Any] = {
                                         "Notification": [
                                             {
                                                 "id": "550e8400-e29b-41d4-a716-446655440000",
-                                                "notification_type": NotificationType.KNOWLEDGE_CREATED.value,
-                                                "title": "Knowledge base created",
-                                                "body": "The knowledge base 'ML Fundamentals' was created successfully.",
-                                                "redirect_url": "https://app.example.com/knowledge/550e8400",
+                                                "notification_type": NotificationType.SYSTEM_ALERT.value,
+                                                "title": "Critical alert detected",
+                                                "body": "Brute force attack detected against user 'jdoe'.",
+                                                "redirect_url": "https://app.example.com/alerts/550e8400",
                                                 "is_read": False,
                                                 "created_at": "2025-01-15T10:30:00Z",
                                             }

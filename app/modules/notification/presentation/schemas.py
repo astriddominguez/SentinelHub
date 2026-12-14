@@ -38,12 +38,9 @@ class NotificationResponse(BaseModel):
     notification_type: NotificationType = Field(
         title="Notification Type",
         description=f"The event that triggered this notification. Allowed values: {', '.join([t.value for t in NotificationType])}.",
-        examples=[
-            NotificationType.KNOWLEDGE_CREATED.value,
-            NotificationType.SYSTEM_ALERT.value,
-        ],
+        examples=[NotificationType.SYSTEM_ALERT.value],
         json_schema_extra={
-            "example": NotificationType.KNOWLEDGE_CREATED.value,
+            "example": NotificationType.SYSTEM_ALERT.value,
             "readOnly": True,
         },
     )
@@ -51,9 +48,9 @@ class NotificationResponse(BaseModel):
     title: str = Field(
         title="Title",
         description="Short title of the notification.",
-        examples=["Knowledge base created", "System alert"],
+        examples=["Critical alert detected", "System alert"],
         json_schema_extra={
-            "example": "Knowledge base created",
+            "example": "Critical alert detected",
             "readOnly": True,
         },
     )
@@ -62,11 +59,11 @@ class NotificationResponse(BaseModel):
         title="Body",
         description="Full text body of the notification.",
         examples=[
-            "The knowledge base 'ML Fundamentals' was created successfully.",
+            "Brute force attack detected against user 'jdoe'.",
             "Scheduled maintenance on 2025-02-01 at 02:00 UTC.",
         ],
         json_schema_extra={
-            "example": "The knowledge base 'ML Fundamentals' was created successfully.",
+            "example": "Brute force attack detected against user 'jdoe'.",
             "readOnly": True,
         },
     )
@@ -75,9 +72,9 @@ class NotificationResponse(BaseModel):
         default=None,
         title="Redirect URL",
         description="Optional URL for deep linking from the notification.",
-        examples=["https://app.example.com/knowledge/550e8400", None],
+        examples=["https://app.example.com/alerts/550e8400", None],
         json_schema_extra={
-            "example": "https://app.example.com/knowledge/550e8400",
+            "example": "https://app.example.com/alerts/550e8400",
             "readOnly": True,
         },
     )
@@ -94,19 +91,19 @@ class NotificationResponse(BaseModel):
             "example": {
                 "id": "550e8400-e29b-41d4-a716-446655440000",
                 "created_at": "2025-01-15T10:30:00Z",
-                "notification_type": NotificationType.KNOWLEDGE_CREATED.value,
-                "title": "Knowledge base created",
-                "body": "The knowledge base 'ML Fundamentals' was created successfully.",
-                "redirect_url": "https://app.example.com/knowledge/550e8400",
+                "notification_type": NotificationType.SYSTEM_ALERT.value,
+                "title": "Critical alert detected",
+                "body": "Brute force attack detected against user 'jdoe'.",
+                "redirect_url": "https://app.example.com/alerts/550e8400",
             },
             "examples": [
                 {
                     "id": "550e8400-e29b-41d4-a716-446655440000",
                     "created_at": "2025-01-15T10:30:00Z",
-                    "notification_type": NotificationType.KNOWLEDGE_CREATED.value,
-                    "title": "Knowledge base created",
-                    "body": "The knowledge base 'ML Fundamentals' was created successfully.",
-                    "redirect_url": "https://app.example.com/knowledge/550e8400",
+                    "notification_type": NotificationType.SYSTEM_ALERT.value,
+                    "title": "Critical alert detected",
+                    "body": "Brute force attack detected against user 'jdoe'.",
+                    "redirect_url": "https://app.example.com/alerts/550e8400",
                 },
                 {
                     "id": "661f9511-f3ac-52e5-b827-557766551111",
@@ -158,12 +155,9 @@ class NotificationListItem(BaseModel):
     notification_type: NotificationType = Field(
         title="Notification Type",
         description=f"The event that triggered this notification. Allowed values: {', '.join([t.value for t in NotificationType])}.",
-        examples=[
-            NotificationType.KNOWLEDGE_CREATED.value,
-            NotificationType.SYSTEM_ALERT.value,
-        ],
+        examples=[NotificationType.SYSTEM_ALERT.value],
         json_schema_extra={
-            "example": NotificationType.KNOWLEDGE_CREATED.value,
+            "example": NotificationType.SYSTEM_ALERT.value,
             "readOnly": True,
         },
     )
@@ -171,9 +165,9 @@ class NotificationListItem(BaseModel):
     title: str = Field(
         title="Title",
         description="Short title of the notification.",
-        examples=["Knowledge base created", "System alert"],
+        examples=["Critical alert detected", "System alert"],
         json_schema_extra={
-            "example": "Knowledge base created",
+            "example": "Critical alert detected",
             "readOnly": True,
         },
     )
@@ -182,11 +176,11 @@ class NotificationListItem(BaseModel):
         title="Body",
         description="Full text body of the notification.",
         examples=[
-            "The knowledge base 'ML Fundamentals' was created successfully.",
+            "Brute force attack detected against user 'jdoe'.",
             "Scheduled maintenance on 2025-02-01 at 02:00 UTC.",
         ],
         json_schema_extra={
-            "example": "The knowledge base 'ML Fundamentals' was created successfully.",
+            "example": "Brute force attack detected against user 'jdoe'.",
             "readOnly": True,
         },
     )
@@ -195,9 +189,9 @@ class NotificationListItem(BaseModel):
         default=None,
         title="Redirect URL",
         description="Optional URL for deep linking from the notification.",
-        examples=["https://app.example.com/knowledge/550e8400", None],
+        examples=["https://app.example.com/alerts/550e8400", None],
         json_schema_extra={
-            "example": "https://app.example.com/knowledge/550e8400",
+            "example": "https://app.example.com/alerts/550e8400",
             "readOnly": True,
         },
     )
@@ -233,10 +227,10 @@ class NotificationListItem(BaseModel):
             "description": "A single notification item in a paginated list.",
             "example": {
                 "id": "550e8400-e29b-41d4-a716-446655440000",
-                "notification_type": NotificationType.KNOWLEDGE_CREATED.value,
-                "title": "Knowledge base created",
-                "body": "The knowledge base 'ML Fundamentals' was created successfully.",
-                "redirect_url": "https://app.example.com/knowledge/550e8400",
+                "notification_type": NotificationType.SYSTEM_ALERT.value,
+                "title": "Critical alert detected",
+                "body": "Brute force attack detected against user 'jdoe'.",
+                "redirect_url": "https://app.example.com/alerts/550e8400",
                 "is_read": False,
                 "created_at": "2025-01-15T10:30:00Z",
             },
@@ -263,10 +257,10 @@ class GetAllNotificationsResponse(BaseModel):
                 "Notification": [
                     {
                         "id": "550e8400-e29b-41d4-a716-446655440000",
-                        "notification_type": NotificationType.KNOWLEDGE_CREATED.value,
-                        "title": "Knowledge base created",
-                        "body": "The knowledge base 'ML Fundamentals' was created successfully.",
-                        "redirect_url": "https://app.example.com/knowledge/550e8400",
+                        "notification_type": NotificationType.SYSTEM_ALERT.value,
+                        "title": "Critical alert detected",
+                        "body": "Brute force attack detected against user 'jdoe'.",
+                        "redirect_url": "https://app.example.com/alerts/550e8400",
                         "is_read": False,
                         "created_at": "2025-01-15T10:30:00Z",
                     }
@@ -286,10 +280,10 @@ class GetAllNotificationsResponse(BaseModel):
                     "Notification": [
                         {
                             "id": "550e8400-e29b-41d4-a716-446655440000",
-                            "notification_type": NotificationType.KNOWLEDGE_CREATED.value,
-                            "title": "Knowledge base created",
-                            "body": "The knowledge base 'ML Fundamentals' was created successfully.",
-                            "redirect_url": "https://app.example.com/knowledge/550e8400",
+                            "notification_type": NotificationType.SYSTEM_ALERT.value,
+                            "title": "Critical alert detected",
+                            "body": "Brute force attack detected against user 'jdoe'.",
+                            "redirect_url": "https://app.example.com/alerts/550e8400",
                             "is_read": False,
                             "created_at": "2025-01-15T10:30:00Z",
                         }
