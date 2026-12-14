@@ -18,6 +18,7 @@ from app.core.settings import settings
 from app.modules.authentication.presentation.routers import (
     router as authentication_router,
 )
+from app.modules.events.presentation.routers import router as event_router
 from app.modules.health.presentation.routers import router as health_router
 from app.modules.key.presentation.routers import router as key_router
 from app.modules.notification.presentation.routers import (
@@ -68,6 +69,7 @@ routers = [
     authentication_router,
     health_router,
     key_router,
+    event_router,
     notification_router,
     user_router,
     websocket_router,

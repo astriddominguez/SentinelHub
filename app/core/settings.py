@@ -327,7 +327,16 @@ class Settings(BaseSettings):
     @computed_field  # type: ignore[prop-decorator]
     @cached_property
     def SECURITY_ANALYST_ALLOWED_PATHS(self) -> tuple[PathRule, ...]:
-        return (*self.SECURITY_VIEWER_ALLOWED_PATHS,)
+        return (
+            *self.SECURITY_VIEWER_ALLOWED_PATHS,
+            # EVENT
+            _path_rule("/api/v1/event/", "POST"),
+            _path_rule("/api/v1/event", "POST"),
+            _path_rule("/api/v1/event/", "GET"),
+            _path_rule("/api/v1/event", "GET"),
+            _path_rule("/api/v1/event/{id}/", "GET"),
+            _path_rule("/api/v1/event/{id}", "GET"),
+        )
 
     @computed_field  # type: ignore[prop-decorator]
     @cached_property
