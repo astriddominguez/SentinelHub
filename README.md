@@ -112,6 +112,11 @@ Al arrancar, la aplicación comprueba las conexiones y aplica las migraciones pe
 
 > `make dev` usa el puerto por defecto de uvicorn (8000). Si arrancas la API en Docker con `make start`, se publica en el puerto `APPLICATION_PORT` de tu `.env`.
 
+> [!WARNING]
+> Abre la API con el mismo host que `COOKIES_DOMAIN` (en desarrollo, `localhost`). Si entras por `http://127.0.0.1:8000/docs`, el login responde 200, pero las peticiones siguientes fallan con `401 Authentication cookies doest not exist`.
+>
+> **Por qué pasa:** la API no devuelve el token en el cuerpo de la respuesta, sino en cookies HttpOnly que crea con `Domain=<COOKIES_DOMAIN>`. Para el navegador, `localhost` y `127.0.0.1` son sitios distintos aunque apunten a la misma máquina. Por eso, si la página está en `127.0.0.1`, rechaza las cookies de `localhost`: no las guarda y no las envía en las peticiones siguientes.
+
 ## Tests y calidad
 
 ```bash
