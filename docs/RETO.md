@@ -293,7 +293,7 @@ Tipos de evento sugeridos (enum `EventType` en `event/domain/enums.py`): `login_
 
 - [X] Crear el proyecto con uv (o con tu plantilla de Copier/Cookiecutter) con la estructura de módulos y capas.
 - [X] Configurar Ruff, mypy, pytest y pre-commit.
-- [ ] `docker-compose.yaml` con la API, PostgreSQL, MongoDB y Redis, cada servicio con `healthcheck`.
+- [X] `docker-compose.yaml` con la API, PostgreSQL, MongoDB y Redis, cada servicio con `healthcheck`.
 - [X] Configuración con variables de entorno (`pydantic-settings` + `.env`) en `app/core/settings.py`.
 - [X] Conexiones en `app/core/` (`database.py`, `mongo.py`, `cache.py`), abiertas y cerradas en el `lifespan`.
 - [X] MongoDB con un **usuario propio de la app** con permisos mínimos (`readWrite` solo sobre su base de datos); el usuario root no lo usa la API.
