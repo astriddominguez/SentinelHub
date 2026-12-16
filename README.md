@@ -14,6 +14,7 @@ Proyecto backend con Python, FastAPI, PostgreSQL, MongoDB y Redis, siguiendo **C
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Documentación](#documentación)
 - [Desarrollo](#desarrollo)
+  - [Generar eventos de prueba](#generar-eventos-de-prueba)
 - [Licencia](#licencia)
 
 ## Estado del proyecto
@@ -183,6 +184,77 @@ make migration-status                       # muestra la versión actual
 ```
 
 Cuando añadas un modelo de SQLAlchemy, impórtalo en `app/core/models.py` para que Alembic lo detecte.
+
+### Generar eventos de prueba
+
+`scripts/generate_events.py` envía eventos de seguridad falsos (generados con [Faker](https://faker.readthedocs.io/)) a la API, como haría un sistema real. Los eventos quedan guardados en MongoDB y sirven para probar a mano los listados y filtros de `/api/v1/event/` y, más adelante, la detección de alertas.
+
+> No es un test: hace peticiones HTTP reales, así que necesita la API arrancada. Por eso no lo ejecuta el CI.
+
+**1. Arrancar las bases de datos y la API**
+
+```bash
+make dependencies-up-silent   # PostgreSQL, Redis y MongoDB
+make dev                      # la API, en otra terminal
+```
+
+**2. Crear un usuario con rol *analyst***
+
+Solo los roles *analyst* y *admin* pueden crear eventos, y todo usuario nuevo se registra como *viewer*. Todavía no hay un endpoint para cambiar roles, así que se hace en la base de datos:
+
+1. Regístrate en <http://localhost:8000/docs> con `POST /api/v1/user/`.
+2. Cámbiale el rol en PostgreSQL (usa los valores `POSTGRESQL_USERNAME` y `POSTGRESQL_DATABASE` de tu `.env`):
+
+   ```bash
+   docker exec -it sentinelhub-database psql -U <POSTGRESQL_USERNAME> -d <POSTGRESQL_DATABASE>
+   ```
+
+   ```sql
+   UPDATE sentinelhub_users SET role = 'ANALYST' WHERE email = 'analyst@example.com';
+   ```
+
+   El rol va en **mayúsculas**: la columna guarda el nombre del enum (`ANALYST`), no su valor (`analyst`).
+
+**3. Ejecutar el script**
+
+Desde la raíz del proyecto y con `-m`, porque el script importa código de `app`:
+
+```bash
+uv run python -m scripts.generate_events --email analyst@example.com --count 20
+```
+
+| Opción | Qué hace |
+|---|---|
+| `--email` | Email del usuario *analyst* o *admin* (obligatorio). |
+| `--count N` | Número de eventos aleatorios (por defecto, 10). |
+| `--brute-force` | En lugar de eventos aleatorios, envía 6 `login_failed` del mismo usuario. Simula un ataque de fuerza bruta. |
+| `--seed N` | Semilla: con el mismo número se generan los mismos eventos. |
+| `--base-url URL` | URL de la API (por defecto, `http://localhost:8000`). |
+
+El script pide la contraseña al ejecutarse. Para no escribirla cada vez, guárdala en la variable `SENTINELHUB_PASSWORD` solo para la terminal actual:
+
+```bash
+read -s SENTINELHUB_PASSWORD && export SENTINELHUB_PASSWORD
+```
+
+> No uses `export SENTINELHUB_PASSWORD=tu_contraseña`: la contraseña quedaría guardada en el historial de la terminal. Tampoco la pongas en el código ni en `.env`.
+
+**Si algo falla**
+
+| Mensaje | Causa |
+|---|---|
+| `API unavailable ...` | La API no está arrancada o la URL no es correcta. |
+| `Login failed: 401` | Email o contraseña incorrectos. |
+| `Login failed: 500` | Revisa los logs de la API. Una causa habitual es que una variable `*_HASH_FINGERPRINT` no sea hexadecimal. |
+| `the user needs the analyst or admin role` (403) | El usuario sigue siendo *viewer*: repite el paso 2. |
+
+**Borrar los eventos generados**
+
+Los eventos se acumulan cada vez que ejecutas el script. Para empezar de cero, borra la colección `events` (usa los valores `MONGODB_USERNAME` y `MONGODB_DATABASE` de tu `.env`; te pedirá la contraseña):
+
+```bash
+docker exec -it sentinelhub-mongodb mongosh <MONGODB_DATABASE> -u <MONGODB_USERNAME> -p --authenticationDatabase <MONGODB_DATABASE> --eval 'db.events.deleteMany({})'
+```
 
 ### Gestionar dependencias
 
