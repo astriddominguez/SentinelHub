@@ -1,0 +1,26 @@
+from http import HTTPStatus
+
+from app.modules.shared.application.exceptions import StandardException
+from app.modules.shared.domain.enums import ResponseMessages
+
+
+# GENERIC EXCEPTIONS
+class AlertException(StandardException):
+    def __init__(self) -> None:
+        super().__init__(
+            status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
+            message=ResponseMessages.INTERNAL_ERROR.value,
+            data={
+                "errors": "An unexpected error occurred while processing the request at the alert module."
+            },
+        )
+
+
+# SPECIFIC EXCEPTIONS
+class AlertIdNotFoundException(StandardException):
+    def __init__(self, alert_id: str) -> None:
+        super().__init__(
+            status_code=HTTPStatus.NOT_FOUND,
+            message=ResponseMessages.RESOURCE_NOT_FOUND.value,
+            data={"errors": f"Alert with identifier '{alert_id}' not found."},
+        )
