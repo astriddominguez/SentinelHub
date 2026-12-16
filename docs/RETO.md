@@ -301,12 +301,12 @@ Tipos de evento sugeridos (enum `EventType` en `event/domain/enums.py`): `login_
 - [X] Módulo `authentication`: registro y login. Contraseñas con **argon2**.
 - [X] Tokens **JWT** de acceso con caducidad.
 - [X] Roles `admin`, `analyst` y `viewer`, con una dependencia de FastAPI que compruebe permisos.
-- [ ] Módulo `event` con sus cuatro capas:
+- [X] Módulo `event` con sus cuatro capas:
   - `domain`: entidad `Event` y enum `EventType`.
   - `application`: interfaz `IEventRepository` y casos de uso `CreateEvent` y `ListEvents`.
   - `infrastructure`: `MongoEventRepository`, que implementa `IEventRepository`.
   - `presentation`: `POST /events` (valida con Pydantic y guarda en MongoDB) y `GET /events` (filtros por tipo, usuario y fechas).
-- [ ] Script `generar_eventos.py` que envía eventos falsos a la API.
+- [X] Script `generar_eventos.py` que envía eventos falsos a la API.
 - [X] CI en GitHub Actions: Ruff, mypy y pytest.
 
 ### Criterios de aceptación
