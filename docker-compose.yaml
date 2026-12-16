@@ -21,6 +21,15 @@ services:
       - "MONGODB_HOST=mongodb"
     expose:
       - "${APPLICATION_PORT}"
+    # La imagen no trae curl: la petición se hace con Python. urlopen lanza una
+    # excepción si no hay respuesta o si no es 2xx, y el comando termina con error.
+    # El puerto es el interno del contenedor (3000), no APPLICATION_PORT.
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/health/', timeout=4)" ]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
     networks:
       - sentinelhub-network
     ports:
