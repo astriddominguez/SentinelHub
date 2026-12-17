@@ -8,11 +8,15 @@ USER = "jdoe"
 
 
 def make_context(
-    type_: EventType, details: dict[str, Any] | None = None, **context: Any
+    type_: EventType,
+    details: dict[str, Any] | None = None,
+    country: str | None = None,
+    **context: Any,
 ) -> DetectionContext:
     """Build a DetectionContext around an event of the given type.
 
-    **context sets the other fields, for example failed_login_count=6.
+    country is the country of the event; **context sets the other fields of
+    the context, for example failed_login_count=6 or usual_country="ES".
     """
-    event = Event(type=type_, user=USER, details=details or {})
+    event = Event(type=type_, user=USER, details=details or {}, country=country)
     return DetectionContext(event=event, **context)

@@ -3,19 +3,27 @@ from app.modules.detection.domain.rules.brute_force import BruteForceRule
 from app.modules.detection.domain.rules.privilege_escalation import (
     PrivilegeEscalationRule,
 )
+from app.modules.detection.domain.rules.unusual_access import UnusualAccessRule
+
+RULES: list[DetectionRule] = [
+    PrivilegeEscalationRule(),
+    BruteForceRule(),
+    UnusualAccessRule(),
+]
 
 
 def test_rules_follow_the_detection_rule_contract():
-    # mypy checks this line: a rule with a wrong evaluate() would fail here
-    rules: list[DetectionRule] = [PrivilegeEscalationRule(), BruteForceRule()]
-
-    assert [rule.name for rule in rules] == ["privilege_escalation", "brute_force"]
+    # mypy checks RULES: a rule with a wrong evaluate() would fail there
+    assert [rule.name for rule in RULES] == [
+        "privilege_escalation",
+        "brute_force",
+        "unusual_access",
+    ]
 
 
 def test_rule_names_are_unique():
     # The name goes to Alert.rule and is used to avoid duplicated alerts:
     # two rules with the same name would share their open alerts
-    rules: list[DetectionRule] = [PrivilegeEscalationRule(), BruteForceRule()]
-    names = [rule.name for rule in rules]
+    names = [rule.name for rule in RULES]
 
     assert len(names) == len(set(names))
