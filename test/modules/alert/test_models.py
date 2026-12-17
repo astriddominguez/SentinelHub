@@ -257,10 +257,7 @@ def test_alert_event_ids_default_empty(db_session):
 
 
 def test_alert_event_ids_can_be_saved(db_session):
-    event_ids = [
-        "507f1f77bcf86cd799439011",
-        "507f1f77bcf86cd799439012",
-    ]
+    event_ids = [uuid.uuid4(), uuid.uuid4()]
 
     alert = AlertModel(
         rule="Suspicious login",
@@ -270,8 +267,24 @@ def test_alert_event_ids_can_be_saved(db_session):
 
     db_session.add(alert)
     db_session.flush()
+    # Reload from PostgreSQL: checks what was stored, not the list passed in
+    db_session.refresh(alert)
 
     assert alert.event_ids == event_ids
+
+
+def test_alert_event_ids_reject_non_uuid_values(db_session):
+    # Old MongoDB ObjectId format: events use UUIDs as their id
+    alert = AlertModel(
+        rule="Suspicious login",
+        subject="192.168.1.10",
+        event_ids=["507f1f77bcf86cd799439011"],
+    )
+
+    db_session.add(alert)
+
+    with pytest.raises((DataError, StatementError)):
+        db_session.flush()
 
 
 # --------------------------------------------------

@@ -1,0 +1,62 @@
+from dataclasses import dataclass, field
+from uuid import UUID
+
+from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
+from app.modules.shared.domain.entities import BaseEntity, DomainErrors, PaginatedList
+
+# Same limits as the 'alerts' table (String(255) + CheckConstraints)
+RULE_MIN_LENGTH = 5
+TEXT_MAX_LENGTH = 255
+
+
+@dataclass(kw_only=True, slots=True)
+class Alert(BaseEntity):
+    # id, created_at and updated_at come from BaseEntity: PostgreSQL fills them
+    rule: str
+    severity: AlertSeverity
+    status: AlertStatus = AlertStatus.NEW
+    # Affected user or IP address; the rule that creates the alert decides which
+    subject: str
+    event_ids: list[UUID] = field(default_factory=list)
+    assigned_to: UUID | None = None
+    incident_id: UUID | None = None
+
+    def __post_init__(self) -> None:
+        errors: list[str] = []
+
+        self.rule = self.rule.strip()
+        if len(self.rule) < RULE_MIN_LENGTH:
+            errors.append(f"Rule must be at least {RULE_MIN_LENGTH} characters long.")
+        elif len(self.rule) > TEXT_MAX_LENGTH:
+            errors.append(f"Rule must not exceed {TEXT_MAX_LENGTH} characters.")
+
+        self.subject = self.subject.strip()
+        if not self.subject:
+            errors.append("Subject can't be empty.")
+        elif len(self.subject) > TEXT_MAX_LENGTH:
+            errors.append(f"Subject must not exceed {TEXT_MAX_LENGTH} characters.")
+
+        if not all(isinstance(event_id, UUID) for event_id in self.event_ids):
+            errors.append("Event IDs must be valid UUIDs.")
+        elif len(self.event_ids) != len(set(self.event_ids)):
+            errors.append("Event IDs can't contain duplicates.")
+
+        if self.assigned_to is not None and not isinstance(self.assigned_to, UUID):
+            errors.append("Assigned to must be a valid UUID.")
+
+        if self.incident_id is not None and not isinstance(self.incident_id, UUID):
+            errors.append("Incident ID must be a valid UUID.")
+
+        if self.created_at is not None and self.created_at.tzinfo is None:
+            errors.append("Created at must contain a time zone.")
+
+        if self.updated_at is not None and self.updated_at.tzinfo is None:
+            errors.append("Updated at must contain a time zone.")
+
+        if errors:
+            raise DomainErrors(errors)
+
+
+@dataclass(kw_only=True, slots=True)
+class AlertList(PaginatedList):
+    items: list[Alert] = field(default_factory=list)

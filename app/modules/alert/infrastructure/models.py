@@ -60,10 +60,10 @@ class AlertModel(BaseModel):
         nullable=False,
     )
 
-    event_ids: Mapped[list[str]] = mapped_column(
-        ARRAY(String(24)),
+    event_ids: Mapped[list[UUID]] = mapped_column(
+        ARRAY(SQUID(as_uuid=True)),
         name="event_ids",
-        comment="References to the MongoDB events (ObjectIds) that triggered the alert",
+        comment="References to the MongoDB events (UUID) that triggered the alert",
         default=list,
         server_default=text("'{}'"),
         nullable=False,
