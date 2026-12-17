@@ -327,7 +327,7 @@ Tipos de evento sugeridos (enum `EventType` en `event/domain/enums.py`): `login_
 
 ### Tareas
 
-- [ ] Módulo `alert`: entidad `Alert`, interfaz `IAlertRepository`, modelo `alerts` y su migración.
+- [X] Módulo `alert`: entidad `Alert`, interfaz `IAlertRepository`, modelo `alerts` y su migración.
 - [ ] Módulo `detection` (motor de reglas):
   - Cada regla es una clase independiente en `detection/domain/rules/` que cumple una interfaz común (por ejemplo, `DetectionRule.evaluate(...)`).
   - Las reglas son **lógica de dominio pura**: no leen Redis ni la base de datos. Los datos que necesitan (número de intentos, país habitual...) se los pasa el caso de uso, que los obtiene mediante interfaces de `application`.
@@ -337,7 +337,7 @@ Tipos de evento sugeridos (enum `EventType` en `event/domain/enums.py`): `login_
 - [ ] Regla **acceso inusual**: `login_success` desde un país distinto al habitual del usuario → alerta `medium`.
 - [ ] Regla **escalada de privilegios**: `permission_changed` que otorga rol de admin → alerta `critical`.
 - [ ] Evitar duplicados: no crear la misma alerta varias veces para el mismo ataque.
-- [ ] Tests unitarios de cada regla (sin Redis ni bases de datos), con casos que deben y que no deben disparar la alerta.
+- [X] Tests unitarios de cada regla (sin Redis ni bases de datos), con casos que deben y que no deben disparar la alerta.
 
 ### Criterios de aceptación
 
