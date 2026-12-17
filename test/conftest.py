@@ -1,10 +1,11 @@
 import os
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 
 import pytest
 from dotenv import load_dotenv
 from sqlalchemy import Engine, create_engine
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import Session, sessionmaker
 from testcontainers.community.postgres import PostgresContainer
 
@@ -59,3 +60,37 @@ def db_session(engine: Engine) -> Iterator[Session]:
         session.close()
         transaction.rollback()
         connection.close()
+
+
+@pytest.fixture
+async def async_db_session(
+    postgres_container: PostgresContainer, engine: Engine
+) -> AsyncIterator[AsyncSession]:
+    # For the repositories, which use AsyncSession. 'engine' is not used here,
+    # but asking for it makes pytest create the tables (create_all) first.
+    # The async engine is created for every test, not once per session: it is
+    # bound to the event loop, and anyio starts a new loop for every test.
+    async_engine = create_async_engine(
+        postgres_container.get_connection_url(driver="asyncpg")
+    )
+
+    try:
+        async with async_engine.connect() as connection:
+            # Same isolation as db_session: one transaction per test, rolled back
+            # at the end.
+            transaction = await connection.begin()
+            session = AsyncSession(
+                bind=connection,
+                join_transaction_mode="create_savepoint",
+                # After a commit, reloading the attributes would need I/O,
+                # which an async session can't do implicitly.
+                expire_on_commit=False,
+            )
+
+            try:
+                yield session
+            finally:
+                await session.close()
+                await transaction.rollback()
+    finally:
+        await async_engine.dispose()
