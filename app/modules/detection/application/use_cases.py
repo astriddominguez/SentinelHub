@@ -1,5 +1,8 @@
+from loguru import logger
+
 from app.modules.alert.application.interfaces import IAlertRepository
 from app.modules.alert.domain.entities import Alert
+from app.modules.detection.application.exceptions import DetectionException
 from app.modules.detection.application.interfaces import (
     IEventCounter,
     IUsualCountryStore,
@@ -12,6 +15,8 @@ from app.modules.detection.domain.rules.brute_force import (
 from app.modules.detection.domain.value_objects import Detection, DetectionContext
 from app.modules.events.domain.entities import Event
 from app.modules.events.domain.enums import EventType
+from app.modules.shared.application.exceptions import DomainException, StandardException
+from app.modules.shared.domain.entities import DomainError
 
 
 class EvaluateEvent:
@@ -37,35 +42,71 @@ class EvaluateEvent:
 
     async def evaluate(self, event: Event) -> list[Alert]:
         """Evaluate the event and return the alerts created (maybe none)."""
-        context = await self._build_context(event)
+        # This runs in the background, after the API has answered: if it fails,
+        # the log is the only place where the error can be seen. Only the event
+        # id is logged, not the user (personal data).
+        try:
+            logger.debug(f"Evaluating event {event.id} of type '{event.type.value}'.")
 
+            context = await self._build_context(event)
+            detections = self._run_rules(context)
+
+            created: list[Alert] = []
+            for detection in detections:
+                # While an alert of this rule is open for this subject, the same
+                # attack (6th, 7th... failed login) must not create another one.
+                open_alert = await self.alert_repository.get_open_by_rule_and_subject(
+                    detection.rule, detection.subject
+                )
+                if open_alert is not None:
+                    logger.debug(
+                        f"Rule '{detection.rule}' fired for event {event.id}, but "
+                        f"alert {open_alert.id} is still open: no new alert."
+                    )
+                    continue
+
+                alert = Alert(
+                    rule=detection.rule,
+                    severity=detection.severity,
+                    subject=detection.subject,
+                    event_ids=list(detection.event_ids),
+                )
+                created.append(await self.alert_repository.create(alert))
+
+            await self._remember_usual_country(event, context)
+
+            logger.debug(
+                f"Event {event.id} evaluated: {len(created)} alert(s) created."
+            )
+            return created
+        except StandardException:
+            raise
+        except DomainError as e:
+            raise DomainException(e)
+        except Exception as e:
+            logger.opt(exception=e).error(
+                f"An unexpected error occurred while evaluating event {event.id}."
+            )
+            raise DetectionException()
+
+    def _run_rules(self, context: DetectionContext) -> list[Detection]:
         detections: list[Detection] = []
         for rule in self.rules:
-            detection = rule.evaluate(context)
-            if detection is not None:
-                detections.append(detection)
-
-        created: list[Alert] = []
-        for detection in detections:
-            # While an alert of this rule is open for this subject, the same
-            # attack (6th, 7th... failed login) must not create another one.
-            open_alert = await self.alert_repository.get_open_by_rule_and_subject(
-                detection.rule, detection.subject
-            )
-            if open_alert is not None:
+            # A broken rule must not stop the others: a real privilege escalation
+            # would be lost because of a bug in another rule. Errors of the
+            # counter or the repositories are not caught here: without them no
+            # rule can work, so the whole evaluation fails.
+            try:
+                detection = rule.evaluate(context)
+            except Exception as e:
+                logger.opt(exception=e).error(
+                    f"Rule '{rule.name}' failed evaluating event {context.event.id}."
+                )
                 continue
 
-            alert = Alert(
-                rule=detection.rule,
-                severity=detection.severity,
-                subject=detection.subject,
-                event_ids=list(detection.event_ids),
-            )
-            created.append(await self.alert_repository.create(alert))
-
-        await self._remember_usual_country(event, context)
-
-        return created
+            if detection is not None:
+                detections.append(detection)
+        return detections
 
     async def _build_context(self, event: Event) -> DetectionContext:
         # Only the data the event can use: a file_access must not add to the

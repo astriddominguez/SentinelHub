@@ -1,6 +1,9 @@
+from unittest.mock import AsyncMock
+
 import pytest
 
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
+from app.modules.detection.application.exceptions import DetectionException
 from app.modules.detection.application.use_cases import EvaluateEvent
 from app.modules.detection.domain.rules.brute_force import (
     MAX_FAILED_LOGINS,
@@ -246,3 +249,74 @@ async def test_returned_alerts_are_the_saved_ones(use_case, alert_repository):
 
     assert created[0].id is not None
     assert alert_repository.alerts[created[0].id] == created[0]
+
+
+# -------------------------
+# Errors
+# -------------------------
+
+
+class BrokenRule:
+    name = "broken_rule"
+
+    def evaluate(self, context):
+        raise RuntimeError("bug in the rule")
+
+
+async def test_broken_rule_does_not_stop_the_other_rules(
+    alert_repository, event_counter, usual_country_store
+):
+    use_case = EvaluateEvent(
+        rules=[BrokenRule(), PrivilegeEscalationRule()],
+        event_counter=event_counter,
+        usual_country_store=usual_country_store,
+        alert_repository=alert_repository,
+    )
+
+    created = await use_case.evaluate(
+        Event(
+            type=EventType.PERMISSION_CHANGED, user=USER, details={"new_role": "admin"}
+        )
+    )
+
+    assert [alert.rule for alert in created] == ["privilege_escalation"]
+
+
+async def test_repository_failure_raises_detection_exception(
+    event_counter, usual_country_store
+):
+    alert_repository = AsyncMock()
+    alert_repository.get_open_by_rule_and_subject.side_effect = RuntimeError(
+        "database down"
+    )
+    use_case = EvaluateEvent(
+        rules=[PrivilegeEscalationRule()],
+        event_counter=event_counter,
+        usual_country_store=usual_country_store,
+        alert_repository=alert_repository,
+    )
+
+    with pytest.raises(DetectionException):
+        await use_case.evaluate(
+            Event(
+                type=EventType.PERMISSION_CHANGED,
+                user=USER,
+                details={"new_role": "admin"},
+            )
+        )
+
+
+async def test_counter_failure_raises_detection_exception(
+    alert_repository, usual_country_store
+):
+    event_counter = AsyncMock()
+    event_counter.increment.side_effect = ConnectionError("redis down")
+    use_case = EvaluateEvent(
+        rules=[BruteForceRule()],
+        event_counter=event_counter,
+        usual_country_store=usual_country_store,
+        alert_repository=alert_repository,
+    )
+
+    with pytest.raises(DetectionException):
+        await use_case.evaluate(Event(type=EventType.LOGIN_FAILED, user=USER))
