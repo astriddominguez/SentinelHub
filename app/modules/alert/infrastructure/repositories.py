@@ -11,13 +11,9 @@ from app.modules.alert.application.mappers import (
     model_entity_mapper,
 )
 from app.modules.alert.domain.entities import Alert
-from app.modules.alert.domain.enums import AlertStatus
+from app.modules.alert.domain.enums import OPEN_ALERT_STATUSES
 from app.modules.alert.infrastructure.models import AlertModel
 from app.modules.shared.application.exceptions import StandardException
-
-# Statuses in which an alert is still being handled: a new detection for the
-# same rule and subject must not create another alert.
-OPEN_STATUSES = (AlertStatus.NEW, AlertStatus.IN_REVIEW)
 
 
 class PostgresAlertRepository(IAlertRepository):
@@ -88,7 +84,7 @@ class PostgresAlertRepository(IAlertRepository):
                 .where(
                     AlertModel.rule == rule,
                     AlertModel.subject == subject,
-                    AlertModel.status.in_(OPEN_STATUSES),
+                    AlertModel.status.in_(OPEN_ALERT_STATUSES),
                     AlertModel.is_active.is_(True),
                 )
                 .order_by(AlertModel.created_at.desc())
