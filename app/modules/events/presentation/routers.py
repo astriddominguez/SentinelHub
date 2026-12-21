@@ -1,11 +1,12 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 from loguru import logger
 
 from app.core.security import authenticate_analyst
 from app.modules.authentication.domain.entities import Authentication
+from app.modules.detection.presentation.dependencies import evaluate_event_in_background
 from app.modules.events.application.exceptions import EventException
 from app.modules.events.application.mappers import (
     create_entity_mapper,
@@ -45,10 +46,12 @@ async def create(
     payload: CreateRequest,
     authentication: Annotated[Authentication, Depends(authenticate_analyst)],
     use_case: Annotated[EventUseCases, Depends(get_event_use_cases)],
+    background_tasks: BackgroundTasks,
 ) -> CreateEventResponse:
     try:
         request_domain = create_entity_mapper(payload)
         response_domain = await use_case.create(request_domain)
+        background_tasks.add_task(evaluate_event_in_background, response_domain)
         output = entity_create_mapper(response_domain)
 
         return output
