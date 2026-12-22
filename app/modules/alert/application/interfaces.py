@@ -1,7 +1,10 @@
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
-from app.modules.alert.domain.entities import Alert
+from app.modules.alert.domain.entities import Alert, AlertList
+from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
+from app.modules.shared.domain.entities import Pagination
 
 
 class IAlertRepository(Protocol):
@@ -29,5 +32,20 @@ class IAlertRepository(Protocol):
         Used to avoid duplicates: while an alert is open, a new detection for
         the same rule and subject must not create another one. Resolved and
         false positive alerts are not open, so a new attack creates a new alert.
+        """
+        ...
+
+    async def get_filtered(
+        self,
+        pagination: Pagination,
+        status: AlertStatus | None = None,
+        severity: AlertSeverity | None = None,
+        assigned_to: UUID | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+    ) -> AlertList:
+        """
+        Retrieve a page of alerts matching the provided filters. A filter left
+        as None is not applied. Dates filter on created_at.
         """
         ...
