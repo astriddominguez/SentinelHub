@@ -17,6 +17,15 @@ class AlertException(StandardException):
 
 
 # SPECIFIC EXCEPTIONS
+class AlertInvalidDateRangeException(StandardException):
+    def __init__(self) -> None:
+        super().__init__(
+            status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
+            message=ResponseMessages.VALIDATION_ERROR.value,
+            data={"errors": "Start date cannot be later than end date."},
+        )
+
+
 class AlertIdNotFoundException(StandardException):
     def __init__(self, alert_id: str) -> None:
         super().__init__(
