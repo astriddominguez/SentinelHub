@@ -328,15 +328,15 @@ Tipos de evento sugeridos (enum `EventType` en `event/domain/enums.py`): `login_
 ### Tareas
 
 - [X] Módulo `alert`: entidad `Alert`, interfaz `IAlertRepository`, modelo `alerts` y su migración.
-- [ ] Módulo `detection` (motor de reglas):
+- [X] Módulo `detection` (motor de reglas):
   - Cada regla es una clase independiente en `detection/domain/rules/` que cumple una interfaz común (por ejemplo, `DetectionRule.evaluate(...)`).
   - Las reglas son **lógica de dominio pura**: no leen Redis ni la base de datos. Los datos que necesitan (número de intentos, país habitual...) se los pasa el caso de uso, que los obtiene mediante interfaces de `application`.
   - El caso de uso `EvaluateEvent` ejecuta las reglas y crea las alertas a través de la capa `application` del módulo `alert`.
-- [ ] La detección se ejecuta **en segundo plano**, para que `POST /events` responda rápido (empieza con `BackgroundTasks` de FastAPI).
-- [ ] Regla **fuerza bruta**: más de 5 `login_failed` del mismo usuario en 60 segundos → alerta `high`. El contador vive en **Redis** con caducidad (`INCR` + `EXPIRE`), detrás de una interfaz (`IEventCounter`) implementada en `detection/infrastructure/`.
-- [ ] Regla **acceso inusual**: `login_success` desde un país distinto al habitual del usuario → alerta `medium`.
-- [ ] Regla **escalada de privilegios**: `permission_changed` que otorga rol de admin → alerta `critical`.
-- [ ] Evitar duplicados: no crear la misma alerta varias veces para el mismo ataque.
+- [X] La detección se ejecuta **en segundo plano**, para que `POST /events` responda rápido (empieza con `BackgroundTasks` de FastAPI).
+- [X] Regla **fuerza bruta**: más de 5 `login_failed` del mismo usuario en 60 segundos → alerta `high`. El contador vive en **Redis** con caducidad (`INCR` + `EXPIRE`), detrás de una interfaz (`IEventCounter`) implementada en `detection/infrastructure/`.
+- [X] Regla **acceso inusual**: `login_success` desde un país distinto al habitual del usuario → alerta `medium`.
+- [X] Regla **escalada de privilegios**: `permission_changed` que otorga rol de admin → alerta `critical`.
+- [X] Evitar duplicados: no crear la misma alerta varias veces para el mismo ataque.
 - [X] Tests unitarios de cada regla (sin Redis ni bases de datos), con casos que deben y que no deben disparar la alerta.
 
 ### Criterios de aceptación
