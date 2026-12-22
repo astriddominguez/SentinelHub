@@ -86,6 +86,19 @@ def use_cases() -> AsyncMock:
     return AsyncMock()
 
 
+@pytest.fixture(autouse=True)
+def evaluate_event(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
+    # TestClient runs background tasks for real: replace the detection so the
+    # router tests never touch Postgres or Redis. It is patched in the router
+    # module, because the router imported the function by name.
+    mock = AsyncMock()
+    monkeypatch.setattr(
+        "app.modules.events.presentation.routers.evaluate_event_in_background",
+        mock,
+    )
+    return mock
+
+
 @pytest.fixture
 def client(use_cases) -> Iterator[TestClient]:
     # No "with": the lifespan does not run, so no database is needed.
@@ -154,6 +167,14 @@ def test_create_without_trailing_slash(client, use_cases, event):
     response = client.post(URL.rstrip("/"), json=VALID_PAYLOAD)
 
     assert response.status_code == HTTPStatus.CREATED
+
+
+def test_create_runs_detection_in_background(client, use_cases, event, evaluate_event):
+    use_cases.create.return_value = event
+
+    client.post(URL, json=VALID_PAYLOAD)
+
+    evaluate_event.assert_called_once_with(event)
 
 
 # -------------------------
