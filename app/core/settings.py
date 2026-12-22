@@ -321,6 +321,11 @@ class Settings(BaseSettings):
             _path_rule("/api/v1/notification", "GET"),
             _path_rule("/api/v1/notification/{id}/", "PATCH"),
             _path_rule("/api/v1/notification/{id}", "PATCH"),
+            # ALERT (viewers can see alerts, but not change them)
+            _path_rule("/api/v1/alert/", "GET"),
+            _path_rule("/api/v1/alert", "GET"),
+            _path_rule("/api/v1/alert/{id}/", "GET"),
+            _path_rule("/api/v1/alert/{id}", "GET"),
         )
 
     @computed_field  # type: ignore[prop-decorator]
