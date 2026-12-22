@@ -3,8 +3,14 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from app.modules.alert.application.interfaces import IAlertRepository
-from app.modules.alert.domain.entities import Alert
-from app.modules.alert.domain.enums import OPEN_ALERT_STATUSES
+from app.modules.alert.domain.entities import Alert, AlertList
+from app.modules.alert.domain.enums import (
+    OPEN_ALERT_STATUSES,
+    AlertSeverity,
+    AlertStatus,
+)
+from app.modules.shared.domain.entities import Pagination
+from app.modules.shared.domain.enums import SortOrder
 
 
 class InMemoryAlertRepository(IAlertRepository):
@@ -43,3 +49,30 @@ class InMemoryAlertRepository(IAlertRepository):
 
         # Like PostgresAlertRepository: the most recent one
         return max(matches, key=lambda alert: alert.created_at)
+
+    async def get_filtered(
+        self,
+        pagination: Pagination,
+        status: AlertStatus | None = None,
+        severity: AlertSeverity | None = None,
+        assigned_to: UUID | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+    ) -> AlertList:
+        # Same filters, order and pagination as PostgresAlertRepository
+        matches = [
+            alert
+            for alert in self.alerts.values()
+            if alert.is_active
+            and (status is None or alert.status == status)
+            and (severity is None or alert.severity == severity)
+            and (assigned_to is None or alert.assigned_to == assigned_to)
+            and (start_date is None or alert.created_at >= start_date)
+            and (end_date is None or alert.created_at <= end_date)
+        ]
+        matches.sort(
+            key=lambda alert: alert.created_at,
+            reverse=pagination.sort_order == SortOrder.DESC,
+        )
+        page = matches[pagination.offset : pagination.offset + pagination.per_page]
+        return AlertList(items=page, total=len(matches))
