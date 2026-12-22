@@ -3,6 +3,7 @@ from fastapi.exceptions import HTTPException, RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 
+from app.core import models  # noqa: F401  (registers every table in Base.metadata)
 from app.core.exception_handler import (
     http_exception_handler,
     internal_exception_handler,
