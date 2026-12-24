@@ -2,11 +2,42 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
-from app.modules.shared.domain.entities import BaseEntity, DomainErrors, PaginatedList
+from app.modules.shared.domain.entities import (
+    BaseEntity,
+    DomainError,
+    DomainErrors,
+    PaginatedList,
+)
 
 # Same limits as the 'alerts' table (String(255) + CheckConstraints)
 RULE_MIN_LENGTH = 5
 TEXT_MAX_LENGTH = 255
+
+# Allowed status changes: new → in_review → resolved | false_positive.
+# Resolved and false positive are final: no change leaves them. A status is
+# never a target of itself, so "changing" to the current status is rejected.
+ALERT_STATUS_TRANSITIONS: dict[AlertStatus, frozenset[AlertStatus]] = {
+    AlertStatus.NEW: frozenset({AlertStatus.IN_REVIEW}),
+    AlertStatus.IN_REVIEW: frozenset(
+        {AlertStatus.RESOLVED, AlertStatus.FALSE_POSITIVE}
+    ),
+    AlertStatus.RESOLVED: frozenset(),
+    AlertStatus.FALSE_POSITIVE: frozenset(),
+}
+
+
+class InvalidAlertStatusTransition(DomainError):
+    """
+    A status change not allowed by ALERT_STATUS_TRANSITIONS. Its own class, not
+    DomainErrors, so the application can answer 409 instead of 400.
+    """
+
+    def __init__(self, current: AlertStatus, new: AlertStatus) -> None:
+        super().__init__(
+            f"Alert status can't change from '{current.value}' to '{new.value}'."
+        )
+        self.current = current
+        self.new = new
 
 
 @dataclass(kw_only=True, slots=True)
@@ -55,6 +86,15 @@ class Alert(BaseEntity):
 
         if errors:
             raise DomainErrors(errors)
+
+    def change_status(self, new_status: AlertStatus) -> None:
+        """
+        Move the alert to new_status, or raise InvalidAlertStatusTransition
+        without changing anything if the flow doesn't allow it.
+        """
+        if new_status not in ALERT_STATUS_TRANSITIONS[self.status]:
+            raise InvalidAlertStatusTransition(current=self.status, new=new_status)
+        self.status = new_status
 
 
 @dataclass(kw_only=True, slots=True)
