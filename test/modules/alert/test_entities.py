@@ -8,6 +8,7 @@ from app.modules.alert.domain.entities import (
     TEXT_MAX_LENGTH,
     Alert,
     AlertList,
+    InvalidAlertAssignment,
     InvalidAlertStatusTransition,
 )
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
@@ -354,3 +355,100 @@ def test_change_status_full_flow(alert_data):
 def test_invalid_transition_is_a_domain_error():
     # The use case catches DomainError: this one must not escape it as a 500
     assert issubclass(InvalidAlertStatusTransition, DomainError)
+
+
+# -------------------------
+# Alert.assign
+# -------------------------
+# Whether the user exists and is an analyst is checked by the use case, not by
+# the entity: these tests only cover the rules of the alert itself.
+
+
+@pytest.mark.parametrize("status", [AlertStatus.NEW, AlertStatus.IN_REVIEW])
+def test_assign_alert_without_analyst(alert_data, status):
+    alert_data["assigned_to"] = None
+    alert_data["status"] = status
+    alert = Alert(**alert_data)
+    analyst_id = uuid4()
+
+    alert.assign(analyst_id=analyst_id)
+
+    assert alert.assigned_to == analyst_id
+    # Assigning doesn't change the status
+    assert alert.status == status
+
+
+@pytest.mark.parametrize("status", [AlertStatus.NEW, AlertStatus.IN_REVIEW])
+def test_reassign_alert_to_another_analyst(alert_data, status):
+    alert_data["status"] = status
+    alert = Alert(**alert_data)
+    other_analyst_id = uuid4()
+
+    alert.assign(analyst_id=other_analyst_id)
+
+    assert alert.assigned_to == other_analyst_id
+    assert alert.status == status
+
+
+def test_assign_alert_when_already_assigned(alert_data):
+    # Assigning the analyst it already has is not a change
+    analyst_id = alert_data["assigned_to"]
+    alert = Alert(**alert_data)
+
+    with pytest.raises(InvalidAlertAssignment) as exc_info:
+        alert.assign(analyst_id=analyst_id)
+
+    assert alert.assigned_to == analyst_id
+    assert exc_info.value.message == f"Alert is already assigned to '{analyst_id}'."
+
+
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [
+        (AlertStatus.FALSE_POSITIVE, "false_positive"),
+        (AlertStatus.RESOLVED, "resolved"),
+    ],
+)
+def test_assign_alert_when_status_is_not_open(alert_data, status, expected):
+    alert_data["assigned_to"] = None
+    alert_data["status"] = status
+    alert = Alert(**alert_data)
+
+    with pytest.raises(InvalidAlertAssignment) as exc_info:
+        alert.assign(analyst_id=uuid4())
+
+    assert alert.assigned_to is None
+    assert exc_info.value.message == (
+        f"Alert can't be assigned because it is '{expected}'."
+    )
+
+
+@pytest.mark.parametrize("status", [AlertStatus.FALSE_POSITIVE, AlertStatus.RESOLVED])
+def test_closed_alert_keeps_its_analyst_when_assign_fails(alert_data, status):
+    # A failed assignment must not erase the analyst the alert already had
+    analyst_id = alert_data["assigned_to"]
+    alert_data["status"] = status
+    alert = Alert(**alert_data)
+
+    with pytest.raises(InvalidAlertAssignment):
+        alert.assign(analyst_id=uuid4())
+
+    assert alert.assigned_to == analyst_id
+
+
+@pytest.mark.parametrize("analyst_id", [None, 1234, "", "1234", str(uuid4())])
+def test_assign_alert_with_invalid_assignee_uuid(alert_data, analyst_id):
+    # str(uuid4()) is the most likely mistake: a UUID that arrives as text
+    alert_data["assigned_to"] = None
+    alert = Alert(**alert_data)
+
+    with pytest.raises(DomainErrors) as exc_info:
+        alert.assign(analyst_id=analyst_id)
+
+    assert alert.assigned_to is None
+    assert exc_info.value.errors == ["Assigned to must be a valid UUID."]
+
+
+def test_invalid_assignment_is_a_domain_error():
+    # The use case catches DomainError: this one must not escape it as a 500
+    assert issubclass(InvalidAlertAssignment, DomainError)

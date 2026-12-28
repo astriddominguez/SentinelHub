@@ -1,7 +1,11 @@
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
+from app.modules.alert.domain.enums import (
+    OPEN_ALERT_STATUSES,
+    AlertSeverity,
+    AlertStatus,
+)
 from app.modules.shared.domain.entities import (
     BaseEntity,
     DomainError,
@@ -38,6 +42,18 @@ class InvalidAlertStatusTransition(DomainError):
         )
         self.current = current
         self.new = new
+
+
+class InvalidAlertAssignment(DomainError):
+    """
+    An assignment the alert doesn't allow: the alert is closed, or it is
+    already assigned to that analyst. Its own class, not DomainErrors, so the
+    application can answer 409 (it conflicts with the state of the alert)
+    instead of 400.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
 
 
 @dataclass(kw_only=True, slots=True)
@@ -95,6 +111,30 @@ class Alert(BaseEntity):
         if new_status not in ALERT_STATUS_TRANSITIONS[self.status]:
             raise InvalidAlertStatusTransition(current=self.status, new=new_status)
         self.status = new_status
+
+    def assign(self, analyst_id: UUID) -> None:
+        """
+        Assign the alert to analyst_id, or raise without changing anything.
+
+        Whether the user exists and is an analyst can't be checked here (it
+        needs the database): the use case checks it before calling this.
+        """
+        if not isinstance(analyst_id, UUID):
+            raise DomainErrors(["Assigned to must be a valid UUID."])
+
+        if self.status not in OPEN_ALERT_STATUSES:
+            raise InvalidAlertAssignment(
+                f"Alert can't be assigned because it is '{self.status.value}'."
+            )
+
+        # Like change_status: assigning the same analyst again is not a change,
+        # and would leave an empty entry in the audit log.
+        if analyst_id == self.assigned_to:
+            raise InvalidAlertAssignment(
+                f"Alert is already assigned to '{analyst_id}'."
+            )
+
+        self.assigned_to = analyst_id
 
 
 @dataclass(kw_only=True, slots=True)
