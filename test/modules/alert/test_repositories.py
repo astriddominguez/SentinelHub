@@ -5,6 +5,10 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.alert.application.exceptions import (
+    AlertException,
+    AlertIdNotFoundException,
+)
 from app.modules.alert.domain.entities import Alert
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
 from app.modules.alert.infrastructure.repositories import PostgresAlertRepository
@@ -310,6 +314,108 @@ async def test_get_filtered_sorts_by_created_at(repository, sort_order, expected
     assert [alert.id for alert in result.items] == [
         ids[name] for name in expected_order
     ]
+
+
+# -------------------------
+# update
+# -------------------------
+# The alert is changed with the entity methods, like the use case does: the
+# repository only stores the result.
+
+
+async def test_update_saves_the_new_status(repository):
+    alert = await repository.create(make_alert())
+    alert.change_status(AlertStatus.IN_REVIEW)
+
+    updated = await repository.update(alert)
+
+    assert updated.status == AlertStatus.IN_REVIEW
+    # Saved in the database, not only in the returned entity
+    found = await repository.get_by_id(alert.id)
+    assert found.status == AlertStatus.IN_REVIEW
+
+
+async def test_update_saves_the_assigned_analyst(repository, async_db_session):
+    # assigned_to is a foreign key to the users table: the analyst must exist
+    analyst = await make_user_async(async_db_session)
+    alert = await repository.create(make_alert())
+    alert.assign(analyst.id)
+
+    updated = await repository.update(alert)
+
+    assert updated.assigned_to == analyst.id
+    found = await repository.get_by_id(alert.id)
+    assert found.assigned_to == analyst.id
+
+
+async def test_update_saves_status_and_analyst_together(repository, async_db_session):
+    analyst = await make_user_async(async_db_session)
+    alert = await repository.create(make_alert())
+    alert.change_status(AlertStatus.IN_REVIEW)
+    alert.assign(analyst.id)
+
+    updated = await repository.update(alert)
+
+    assert updated.status == AlertStatus.IN_REVIEW
+    assert updated.assigned_to == analyst.id
+
+
+async def test_update_sets_updated_at(repository):
+    alert = await repository.create(make_alert())
+    alert.change_status(AlertStatus.IN_REVIEW)
+
+    updated = await repository.update(alert)
+
+    # updated_at comes from PostgreSQL's now(), which is the time the
+    # transaction started, while created_at was set by Python on insert. The
+    # test runs in one transaction, so they can't be compared: only check that
+    # the database filled it.
+    assert updated.updated_at is not None
+    assert updated.updated_at.tzinfo is not None
+
+
+async def test_update_keeps_the_fields_that_cant_change(repository):
+    alert = await repository.create(make_alert())
+    original_event_ids = list(alert.event_ids)
+    # Only status and assigned_to are saved: these changes must be ignored
+    alert.subject = "other_subject"
+    alert.severity = AlertSeverity.LOW
+    alert.event_ids = [uuid4()]
+    alert.change_status(AlertStatus.IN_REVIEW)
+
+    updated = await repository.update(alert)
+
+    assert updated.status == AlertStatus.IN_REVIEW
+    assert updated.subject == SUBJECT
+    assert updated.severity == AlertSeverity.HIGH
+    assert updated.event_ids == original_event_ids
+
+
+async def test_update_unknown_alert_raises_not_found(repository):
+    alert = make_alert(id=uuid4())
+
+    with pytest.raises(AlertIdNotFoundException):
+        await repository.update(alert)
+
+
+async def test_update_inactive_alert_raises_not_found(repository):
+    inactive = make_alert()
+    inactive.deactivate()
+    created = await repository.create(inactive)
+    created.change_status(AlertStatus.IN_REVIEW)
+
+    with pytest.raises(AlertIdNotFoundException):
+        await repository.update(created)
+
+
+async def test_update_with_unknown_analyst_raises_alert_exception(repository):
+    # The foreign key fails on flush, inside the repository. The session is left
+    # unusable, so this test does nothing else with it.
+    alert = await repository.create(make_alert())
+    alert.assign(uuid4())
+
+    with pytest.raises(AlertException):
+        await repository.update(alert)
 
 
 # -------------------------

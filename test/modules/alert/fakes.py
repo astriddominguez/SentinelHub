@@ -2,6 +2,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
+from app.modules.alert.application.exceptions import AlertIdNotFoundException
 from app.modules.alert.application.interfaces import IAlertRepository
 from app.modules.alert.domain.entities import Alert, AlertList
 from app.modules.alert.domain.enums import (
@@ -31,7 +32,11 @@ class InMemoryAlertRepository(IAlertRepository):
     # READ
     async def get_by_id(self, alert_id: UUID) -> Alert | None:
         alert = self.alerts.get(alert_id)
-        return alert if alert is not None and alert.is_active else None
+        if alert is None or not alert.is_active:
+            return None
+        # A copy, like a new row read from PostgreSQL: changing it must not
+        # change what is stored until update() is called.
+        return replace(alert)
 
     async def get_open_by_rule_and_subject(
         self, rule: str, subject: str
@@ -76,3 +81,21 @@ class InMemoryAlertRepository(IAlertRepository):
         )
         page = matches[pagination.offset : pagination.offset + pagination.per_page]
         return AlertList(items=page, total=len(matches))
+
+    # UPDATE
+    async def update(self, alert: Alert) -> Alert:
+        stored = self.alerts.get(alert.id)
+        # Like PostgresAlertRepository: a missing or inactive alert is an error
+        if stored is None or not stored.is_active:
+            raise AlertIdNotFoundException(alert_id=str(alert.id))
+
+        # Only the fields PostgresAlertRepository saves, on a copy; updated_at
+        # is set as PostgreSQL does with onupdate.
+        updated = replace(
+            stored,
+            status=alert.status,
+            assigned_to=alert.assigned_to,
+            updated_at=datetime.now(UTC),
+        )
+        self.alerts[updated.id] = updated
+        return updated

@@ -5,7 +5,10 @@ from loguru import logger
 from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.alert.application.exceptions import AlertException
+from app.modules.alert.application.exceptions import (
+    AlertException,
+    AlertIdNotFoundException,
+)
 from app.modules.alert.application.interfaces import IAlertRepository
 from app.modules.alert.application.mappers import (
     entity_model_mapper,
@@ -176,5 +179,45 @@ class PostgresAlertRepository(IAlertRepository):
         except Exception as e:
             logger.opt(exception=e).error(
                 "An error occurred in the get filtered alerts repository."
+            )
+            raise AlertException()
+
+    # UPDATE
+    async def update(self, alert: Alert) -> Alert:
+        try:
+            logger.info(f"Updating alert with id {alert.id} in database.")
+
+            statement = select(AlertModel).where(
+                AlertModel.id == alert.id,
+                AlertModel.is_active.is_(True),
+            )
+            result = await self.session.execute(statement)
+            alert_model: AlertModel | None = result.scalar_one_or_none()
+
+            # The use case loaded the alert before changing it, so this should
+            # not happen: if it does, saying nothing would audit a change that
+            # was never saved.
+            if alert_model is None:
+                logger.info(f"Alert with id {alert.id} not found in database.")
+                raise AlertIdNotFoundException(alert_id=str(alert.id))
+
+            # Only the fields that can change: the entity methods (change_status,
+            # assign) have already checked the rules.
+            alert_model.status = alert.status
+            alert_model.assigned_to = alert.assigned_to
+
+            # flush sends the UPDATE now, so database errors (e.g. the foreign
+            # key of assigned_to) are raised here; the use case commits.
+            # updated_at is set by PostgreSQL (onupdate=func.now()) and comes
+            # back in the same UPDATE, because Base uses eager_defaults=True.
+            await self.session.flush()
+
+            logger.info(f"Alert with id {alert.id} updated successfully.")
+            return model_entity_mapper(alert_model)
+        except StandardException:
+            raise
+        except Exception as e:
+            logger.opt(exception=e).error(
+                "An error occurred in the update alert repository."
             )
             raise AlertException()

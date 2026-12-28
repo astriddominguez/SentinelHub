@@ -49,3 +49,22 @@ class IAlertRepository(Protocol):
         as None is not applied. Dates filter on created_at.
         """
         ...
+
+    # UPDATE
+    async def update(self, alert: Alert) -> Alert:
+        """
+        Save the changes of an alert that already exists, and return it as it
+        is stored (with its new updated_at).
+
+        Only status and assigned_to are saved: the other fields can't change
+        after the alert is created. The changes must be made before with the
+        entity methods (change_status, assign), which check the rules: this
+        method doesn't check them, it only stores the result.
+
+        It doesn't commit: the use case commits, so the change and its audit log
+        entry are saved in the same transaction.
+
+        Raises AlertIdNotFoundException if the alert doesn't exist or is not
+        active.
+        """
+        ...
