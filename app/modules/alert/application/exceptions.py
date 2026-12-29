@@ -49,3 +49,35 @@ class AlertStateConflictException(StandardException):
             message=ResponseMessages.STATE_CONFLICT.value,
             data={"errors": [error.message]},
         )
+
+
+class AlertAssigneeNotFoundException(StandardException):
+    """
+    The user to assign doesn't exist or is not active. 422, not 404: the alert
+    in the URL exists, what is wrong is a value of the body (assigned_to).
+    """
+
+    def __init__(self, assignee_id: str) -> None:
+        super().__init__(
+            status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
+            message=ResponseMessages.VALIDATION_ERROR.value,
+            data={"errors": [f"User with identifier '{assignee_id}' not found."]},
+        )
+
+
+class AlertInvalidAssigneeRoleException(StandardException):
+    """The user to assign exists, but only analysts and admins can be assigned."""
+
+    def __init__(self, assignee_id: str) -> None:
+        super().__init__(
+            status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
+            message=ResponseMessages.VALIDATION_ERROR.value,
+            data={
+                "errors": [
+                    (
+                        f"User with identifier '{assignee_id}' can't be assigned: "
+                        "only analysts and admins can be assigned to an alert."
+                    )
+                ]
+            },
+        )
