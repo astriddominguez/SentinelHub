@@ -35,6 +35,7 @@ class ResponseMessages(Enum):
     METHOD_ERROR = "Method error"
     VALIDATION_ERROR = "Form validation error"
     CONFLICT = "Resource already exists"
+    STATE_CONFLICT = "Action not allowed in the current state of the resource"
     UNSUPPORTED_MEDIA_TYPE = "Unsupported media type"
     RATE_LIMIT_EXCEEDED = "Rate limit exceeded"
     PAYLOAD_TOO_LARGE = "Request payload too large"

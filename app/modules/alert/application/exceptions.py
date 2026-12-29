@@ -1,6 +1,7 @@
 from http import HTTPStatus
 
 from app.modules.shared.application.exceptions import StandardException
+from app.modules.shared.domain.entities import DomainError
 from app.modules.shared.domain.enums import ResponseMessages
 
 
@@ -32,4 +33,19 @@ class AlertIdNotFoundException(StandardException):
             status_code=HTTPStatus.NOT_FOUND,
             message=ResponseMessages.RESOURCE_NOT_FOUND.value,
             data={"errors": f"Alert with identifier '{alert_id}' not found."},
+        )
+
+
+class AlertStateConflictException(StandardException):
+    """
+    A change the alert doesn't allow in its current state (an invalid status
+    transition or assignment). The domain error already has a clear message,
+    so it is sent in data.
+    """
+
+    def __init__(self, error: DomainError) -> None:
+        super().__init__(
+            status_code=HTTPStatus.CONFLICT,
+            message=ResponseMessages.STATE_CONFLICT.value,
+            data={"errors": [error.message]},
         )
