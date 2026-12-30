@@ -4,18 +4,27 @@ from uuid import UUID
 from loguru import logger
 
 from app.modules.alert.application.exceptions import (
+    AlertAssigneeNotFoundException,
     AlertException,
     AlertIdNotFoundException,
+    AlertInvalidAssigneeRoleException,
     AlertInvalidDateRangeException,
 )
 from app.modules.alert.application.interfaces import IAlertRepository
 from app.modules.alert.domain.entities import Alert, AlertList
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
+from app.modules.audit.application.interfaces import IAuditRepository
+from app.modules.audit.domain.entities import AuditLog
+from app.modules.audit.domain.enums import AuditAction, AuditEntity
 from app.modules.shared.application.exceptions import (
     DomainException,
     StandardException,
 )
+from app.modules.shared.application.interfaces import IUnitOfWork
 from app.modules.shared.domain.entities import DomainError, Pagination
+from app.modules.shared.domain.enums import Role
+from app.modules.user.application.interfaces import IUserRepository
+from app.modules.user.domain.entities import User
 
 
 class AlertUseCases:
@@ -105,5 +114,114 @@ class AlertUseCases:
         except Exception as e:
             logger.opt(exception=e).error(
                 "An unexpected error occurred during the get all alerts use case."
+            )
+            raise AlertException()
+
+
+class UpdateAlert:
+    """
+    Updates an alert's status and/or assigned analyst.
+
+    Ensures that every change is recorded in the audit log and that all
+    modifications are persisted atomically within a single transaction.
+    """
+
+    def __init__(
+        self,
+        alert_repository: IAlertRepository,
+        audit_repository: IAuditRepository,
+        user_repository: IUserRepository,
+        unit_of_work: IUnitOfWork,
+    ) -> None:
+        self.alert_repository = alert_repository
+        self.audit_repository = audit_repository
+        self.user_repository = user_repository
+        self.unit_of_work = unit_of_work
+
+    async def update(
+        self,
+        alert_id: UUID,
+        performed_by: UUID,
+        status: AlertStatus | None = None,
+        assigned_to: UUID | None = None,
+    ) -> Alert:
+        try:
+            logger.debug(
+                f"Initializing update alert use case for alert {alert_id}, "
+                f"performed by {performed_by}."
+            )
+
+            alert = await self.alert_repository.get_by_id(alert_id=alert_id)
+
+            if alert is None:
+                raise AlertIdNotFoundException(alert_id=str(alert_id))
+
+            # Whether the user exists and has a valid role needs the database,
+            # so it is checked here and not in Alert.assign.
+            # The audit log entries are collected while the alert is changed, and
+            # only saved at the end: if any change is not allowed, nothing is.
+            audit_logs: list[AuditLog] = []
+
+            # Whether the user exists and has a valid role needs the database,
+            # so it is checked here and not in Alert.assign.
+            if assigned_to is not None:
+                assignee = await self.user_repository.get_by_id(User(id=assigned_to))
+                if assignee is None:
+                    raise AlertAssigneeNotFoundException(assignee_id=str(assigned_to))
+                if assignee.role not in [Role.ANALYST, Role.ADMIN]:
+                    raise AlertInvalidAssigneeRoleException(
+                        assignee_id=str(assigned_to)
+                    )
+
+                old_assigned_to = alert.assigned_to
+                alert.assign(assigned_to)
+
+                audit_logs.append(
+                    AuditLog(
+                        user_id=performed_by,
+                        action=AuditAction.ALERT_ASSIGNED,
+                        entity=AuditEntity.ALERT,
+                        entity_id=str(alert_id),
+                        old_value={
+                            "assigned_to": str(old_assigned_to)
+                            if old_assigned_to
+                            else None
+                        },
+                        new_value={"assigned_to": str(assigned_to)},
+                    )
+                )
+
+            if status is not None:
+                old_status = alert.status
+                alert.change_status(status)
+
+                audit_logs.append(
+                    AuditLog(
+                        user_id=performed_by,
+                        action=AuditAction.ALERT_STATUS_CHANGED,
+                        entity=AuditEntity.ALERT,
+                        entity_id=str(alert_id),
+                        old_value={"status": old_status.value},
+                        new_value={"status": status.value},
+                    )
+                )
+
+            # Everything was checked: now it is written. Nothing is saved for
+            # good until the commit, so if any of these steps fails, none is.
+            updated = await self.alert_repository.update(alert)
+            for audit_log in audit_logs:
+                await self.audit_repository.create(audit_log=audit_log)
+            await self.unit_of_work.commit()
+
+            logger.debug(f"Update alert use case completed for alert {alert_id}.")
+            return updated
+
+        except StandardException:
+            raise
+        except DomainError as e:
+            raise DomainException(e)
+        except Exception as e:
+            logger.opt(exception=e).error(
+                "An unexpected error occurred during the update alert use case."
             )
             raise AlertException()
