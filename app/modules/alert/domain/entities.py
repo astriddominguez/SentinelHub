@@ -56,6 +56,17 @@ class InvalidAlertAssignment(DomainError):
         super().__init__(message)
 
 
+class InvalidAlertGrouping(DomainError):
+    """
+    The alert already belongs to an incident. Its own class, not DomainErrors,
+    so the application can answer 409 (it conflicts with the state of the
+    alert) instead of 400.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+
+
 @dataclass(kw_only=True, slots=True)
 class Alert(BaseEntity):
     # id, created_at and updated_at come from BaseEntity: PostgreSQL fills them
@@ -135,6 +146,22 @@ class Alert(BaseEntity):
             )
 
         self.assigned_to = analyst_id
+
+    def attach_to_incident(self, incident_id: UUID) -> None:
+        """
+        Group the alert into incident_id, or raise without changing anything.
+        An alert belongs to one incident at most: moving it to another one is
+        not allowed, so no incident loses an alert by mistake.
+        """
+        if not isinstance(incident_id, UUID):
+            raise DomainErrors(["Incident ID must be a valid UUID."])
+
+        if self.incident_id is not None:
+            raise InvalidAlertGrouping(
+                f"Alert already belongs to incident '{self.incident_id}'."
+            )
+
+        self.incident_id = incident_id
 
 
 @dataclass(kw_only=True, slots=True)

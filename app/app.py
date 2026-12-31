@@ -23,6 +23,7 @@ from app.modules.authentication.presentation.routers import (
 )
 from app.modules.events.presentation.routers import router as event_router
 from app.modules.health.presentation.routers import router as health_router
+from app.modules.incident.presentation.routers import router as incident_router
 from app.modules.key.presentation.routers import router as key_router
 from app.modules.notification.presentation.routers import (
     router as notification_router,
@@ -73,6 +74,7 @@ routers = [
     audit_router,
     authentication_router,
     health_router,
+    incident_router,
     key_router,
     event_router,
     notification_router,

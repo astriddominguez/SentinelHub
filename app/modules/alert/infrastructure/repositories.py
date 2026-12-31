@@ -202,9 +202,10 @@ class PostgresAlertRepository(IAlertRepository):
                 raise AlertIdNotFoundException(alert_id=str(alert.id))
 
             # Only the fields that can change: the entity methods (change_status,
-            # assign) have already checked the rules.
+            # assign, attach_to_incident) have already checked the rules.
             alert_model.status = alert.status
             alert_model.assigned_to = alert.assigned_to
+            alert_model.incident_id = alert.incident_id
 
             # flush sends the UPDATE now, so database errors (e.g. the foreign
             # key of assigned_to) are raised here; the use case commits.

@@ -15,6 +15,7 @@
 | `PostgresAuditRepository` y sus tests (paso 1) | `audit/infrastructure/repositories.py` + `test/modules/audit/test_repositories.py` |
 | `PATCH /alerts/{id}`: cambiar estado y asignar, con auditoría y Unit of Work (paso 2) | módulos `alert` y `shared` + tests |
 | `GET /audit`, solo para admin (paso 3) | módulo `audit` (todas las capas) + tests |
+| Módulo `incident`: `POST /incident` (crea y agrupa alertas, con auditoría y un solo commit), `GET /incident` y `GET /incident/{id}` (paso 4) | módulo `incident` (todas las capas), `Alert.attach_to_incident`, `AuditAction.ALERT_GROUPED` + tests |
 
 ---
 
@@ -113,16 +114,16 @@ Es la tarea central de la fase: aquí se juntan alert y audit.
 
 ---
 
-## 4. Módulo `incident`
+## 4. Módulo `incident` ✅
 
-- [ ] **Domain:** entidad `Incident` (título, descripción, estado, severidad, alertas...) con sus validaciones, y enums.
-- [ ] **Infrastructure:** modelo y migración Alembic (comprueba si la tabla ya existe), y `PostgresIncidentRepository`.
-- [ ] **Application:** `IIncidentRepository`, casos de uso, mappers y excepciones.
+- [x] **Domain:** entidad `Incident` (título, descripción, estado, severidad, alertas...) con sus validaciones, y enums.
+- [x] **Infrastructure:** modelo y migración Alembic (comprueba si la tabla ya existe), y `PostgresIncidentRepository`.
+- [x] **Application:** `IIncidentRepository`, casos de uso, mappers y excepciones.
   - Crear incidente.
   - Agrupar alertas: rellenar `alert.incident_id`.
   - Cada cambio se audita: `incident.created` ya existe. Si añades acciones nuevas (por ejemplo, agrupar alertas), amplía `AuditAction`, en la misma transacción.
-- [ ] **Presentation:** endpoints (crear, listar, ver, agrupar alertas). Los viewers solo pueden leer.
-- [ ] Tests en todas las capas.
+- [x] **Presentation:** endpoints (crear, listar, ver, agrupar alertas). Los viewers solo pueden leer.
+- [x] Tests en todas las capas.
 
 ---
 

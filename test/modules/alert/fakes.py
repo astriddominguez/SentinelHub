@@ -95,6 +95,7 @@ class InMemoryAlertRepository(IAlertRepository):
             stored,
             status=alert.status,
             assigned_to=alert.assigned_to,
+            incident_id=alert.incident_id,
             updated_at=datetime.now(UTC),
         )
         self.alerts[updated.id] = updated

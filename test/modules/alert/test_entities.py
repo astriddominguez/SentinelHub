@@ -9,6 +9,7 @@ from app.modules.alert.domain.entities import (
     Alert,
     AlertList,
     InvalidAlertAssignment,
+    InvalidAlertGrouping,
     InvalidAlertStatusTransition,
 )
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
@@ -452,3 +453,62 @@ def test_assign_alert_with_invalid_assignee_uuid(alert_data, analyst_id):
 def test_invalid_assignment_is_a_domain_error():
     # The use case catches DomainError: this one must not escape it as a 500
     assert issubclass(InvalidAlertAssignment, DomainError)
+
+
+# -------------------------
+# attach_to_incident
+# -------------------------
+
+
+def test_attach_alert_to_incident(alert_data):
+    alert_data["incident_id"] = None
+    alert = Alert(**alert_data)
+    incident_id = uuid4()
+
+    alert.attach_to_incident(incident_id=incident_id)
+
+    assert alert.incident_id == incident_id
+
+
+@pytest.mark.parametrize("status", list(AlertStatus))
+def test_attach_alert_to_incident_in_any_status(alert_data, status):
+    # A closed alert can still be part of the incident it belonged to
+    alert_data["incident_id"] = None
+    alert_data["status"] = status
+    alert = Alert(**alert_data)
+    incident_id = uuid4()
+
+    alert.attach_to_incident(incident_id=incident_id)
+
+    assert alert.incident_id == incident_id
+
+
+@pytest.mark.parametrize("same_incident", [True, False], ids=["same", "other"])
+def test_attach_alert_already_in_an_incident(alert_data, same_incident):
+    current = alert_data["incident_id"]
+    alert = Alert(**alert_data)
+    new_incident = current if same_incident else uuid4()
+
+    with pytest.raises(InvalidAlertGrouping) as exc_info:
+        alert.attach_to_incident(incident_id=new_incident)
+
+    # The alert keeps the incident it had
+    assert alert.incident_id == current
+    assert exc_info.value.message == f"Alert already belongs to incident '{current}'."
+
+
+@pytest.mark.parametrize("incident_id", [None, 1234, "", str(uuid4())])
+def test_attach_alert_with_invalid_incident_uuid(alert_data, incident_id):
+    alert_data["incident_id"] = None
+    alert = Alert(**alert_data)
+
+    with pytest.raises(DomainErrors) as exc_info:
+        alert.attach_to_incident(incident_id=incident_id)
+
+    assert alert.incident_id is None
+    assert exc_info.value.errors == ["Incident ID must be a valid UUID."]
+
+
+def test_invalid_grouping_is_a_domain_error():
+    # The use case catches DomainError: this one must not escape it as a 500
+    assert issubclass(InvalidAlertGrouping, DomainError)

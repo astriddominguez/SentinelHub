@@ -326,6 +326,11 @@ class Settings(BaseSettings):
             _path_rule("/api/v1/alert", "GET"),
             _path_rule("/api/v1/alert/{id}/", "GET"),
             _path_rule("/api/v1/alert/{id}", "GET"),
+            # INCIDENT (every role can read incidents)
+            _path_rule("/api/v1/incident/", "GET"),
+            _path_rule("/api/v1/incident", "GET"),
+            _path_rule("/api/v1/incident/{id}/", "GET"),
+            _path_rule("/api/v1/incident/{id}", "GET"),
         )
 
     @computed_field  # type: ignore[prop-decorator]
@@ -343,6 +348,9 @@ class Settings(BaseSettings):
             # ALERT (analysts and admins can change alerts, viewers can't)
             _path_rule("/api/v1/alert/{id}/", "PATCH"),
             _path_rule("/api/v1/alert/{id}", "PATCH"),
+            # INCIDENT (analysts and admins can create incidents, viewers can't)
+            _path_rule("/api/v1/incident/", "POST"),
+            _path_rule("/api/v1/incident", "POST"),
         )
 
     @computed_field  # type: ignore[prop-decorator]

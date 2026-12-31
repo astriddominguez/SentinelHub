@@ -12,6 +12,7 @@ from app.modules.alert.application.exceptions import (
 from app.modules.alert.domain.entities import Alert
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
 from app.modules.alert.infrastructure.repositories import PostgresAlertRepository
+from app.modules.incident.infrastructure.models import IncidentModel
 from app.modules.shared.domain.entities import Pagination
 from app.modules.shared.domain.enums import SortOrder
 from test.factories import make_user_async
@@ -413,6 +414,31 @@ async def test_update_with_unknown_analyst_raises_alert_exception(repository):
     # unusable, so this test does nothing else with it.
     alert = await repository.create(make_alert())
     alert.assign(uuid4())
+
+    with pytest.raises(AlertException):
+        await repository.update(alert)
+
+
+async def test_update_saves_the_incident(repository, async_db_session):
+    # incident_id is a foreign key to the incidents table: the incident must exist
+    user = await make_user_async(async_db_session)
+    incident = IncidentModel(title="Brute force", created_by=user.id)
+    async_db_session.add(incident)
+    await async_db_session.flush()
+    alert = await repository.create(make_alert())
+    alert.attach_to_incident(incident.id)
+
+    updated = await repository.update(alert)
+
+    assert updated.incident_id == incident.id
+    found = await repository.get_by_id(alert.id)
+    assert found.incident_id == incident.id
+
+
+async def test_update_with_unknown_incident_raises_alert_exception(repository):
+    # Like the analyst: the foreign key fails on flush, inside the repository.
+    alert = await repository.create(make_alert())
+    alert.attach_to_incident(uuid4())
 
     with pytest.raises(AlertException):
         await repository.update(alert)
