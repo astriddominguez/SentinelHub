@@ -340,6 +340,9 @@ class Settings(BaseSettings):
             _path_rule("/api/v1/event", "GET"),
             _path_rule("/api/v1/event/{id}/", "GET"),
             _path_rule("/api/v1/event/{id}", "GET"),
+            # ALERT (analysts and admins can change alerts, viewers can't)
+            _path_rule("/api/v1/alert/{id}/", "PATCH"),
+            _path_rule("/api/v1/alert/{id}", "PATCH"),
         )
 
     @computed_field  # type: ignore[prop-decorator]

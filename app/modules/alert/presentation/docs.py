@@ -10,6 +10,7 @@ from app.modules.shared.domain.enums import ResponseMessages
 from app.modules.shared.presentation.schemas import StandardResponse
 
 ALERT_ID_EXAMPLE = "87c0e16d-8068-4495-86d8-96f2412dfb6a"
+ASSIGNEE_ID_EXAMPLE = "3f1e018a-9ed6-494b-90af-d7590b6621e1"
 
 ALERT_EXAMPLE: dict[str, Any] = {
     "id": ALERT_ID_EXAMPLE,
@@ -360,6 +361,160 @@ get_docs: dict[str, Any] = {
                                     "message": ResponseMessages.RESOURCE_NOT_FOUND.value,
                                     "data": {
                                         "errors": f"Alert with identifier '{ALERT_ID_EXAMPLE}' not found."
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    },
+}
+
+# PATCH
+update_docs: dict[str, Any] = {
+    "summary": "Endpoint to update a security alert's status and/or assigned analyst.",
+    "description": (
+        "Update the status and/or assigned analyst of a security alert "
+        "identified by its identifier. Only the provided fields are updated; "
+        "omitted fields remain unchanged. Every change is recorded in the audit "
+        "log. Requires an authenticated session with the analyst or admin role: "
+        "viewers receive 403."
+    ),
+    "response_description": "The response contains the updated alert data, including its current status and assigned analyst.",
+    "status_code": HTTPStatus.OK,
+    "response_model": GetResponse,
+    "include_in_schema": True,
+    "responses": {
+        200: {
+            "description": "Successful Response",
+            "model": GetResponse,
+            "content": {
+                "application/json": {
+                    "examples": {
+                        "Alert Updated Successfully": {
+                            "summary": "Alert Updated Successfully",
+                            "value": {
+                                "code": 200,
+                                "method": "PATCH",
+                                "path": f"/api/v1/alert/{ALERT_ID_EXAMPLE}",
+                                "timestamp": "2026-12-10T10:30:00Z",
+                                "details": {
+                                    "message": ResponseMessages.UPDATED.value,
+                                    "data": ALERT_EXAMPLE,
+                                },
+                            },
+                        },
+                    }
+                }
+            },
+        },
+        404: {
+            "model": StandardResponse,
+            "description": "Not Found",
+            "content": {
+                "application/json": {
+                    "examples": {
+                        "Not Found": {
+                            "summary": "The requested alert was not found.",
+                            "value": {
+                                "code": 404,
+                                "method": "PATCH",
+                                "path": f"/api/v1/alert/{ALERT_ID_EXAMPLE}",
+                                "timestamp": "2026-12-10T10:30:00Z",
+                                "details": {
+                                    "message": ResponseMessages.RESOURCE_NOT_FOUND.value,
+                                    "data": {
+                                        "errors": f"Alert with identifier '{ALERT_ID_EXAMPLE}' not found."
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        409: {
+            "model": StandardResponse,
+            "description": "Conflict",
+            "content": {
+                "application/json": {
+                    "examples": {
+                        "Invalid Status Transition": {
+                            "summary": "The status flow doesn't allow this change.",
+                            "value": {
+                                "code": 409,
+                                "method": "PATCH",
+                                "path": f"/api/v1/alert/{ALERT_ID_EXAMPLE}",
+                                "timestamp": "2026-12-10T10:30:00Z",
+                                "details": {
+                                    "message": ResponseMessages.STATE_CONFLICT.value,
+                                    "data": {
+                                        "errors": [
+                                            "Alert status can't change from 'resolved' to 'new'."
+                                        ]
+                                    },
+                                },
+                            },
+                        },
+                        "Closed Alert": {
+                            "summary": "A resolved or false positive alert can't be assigned.",
+                            "value": {
+                                "code": 409,
+                                "method": "PATCH",
+                                "path": f"/api/v1/alert/{ALERT_ID_EXAMPLE}",
+                                "timestamp": "2026-12-10T10:30:00Z",
+                                "details": {
+                                    "message": ResponseMessages.STATE_CONFLICT.value,
+                                    "data": {
+                                        "errors": [
+                                            "Alert can't be assigned because it is 'resolved'."
+                                        ]
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        422: {
+            "model": StandardResponse,
+            "description": "Unprocessable Entity",
+            "content": {
+                "application/json": {
+                    "examples": {
+                        "Assignee Not Found": {
+                            "summary": "The user to assign doesn't exist or is not active.",
+                            "value": {
+                                "code": 422,
+                                "method": "PATCH",
+                                "path": f"/api/v1/alert/{ALERT_ID_EXAMPLE}",
+                                "timestamp": "2026-12-10T10:30:00Z",
+                                "details": {
+                                    "message": ResponseMessages.VALIDATION_ERROR.value,
+                                    "data": {
+                                        "errors": [
+                                            f"User with identifier '{ASSIGNEE_ID_EXAMPLE}' not found."
+                                        ]
+                                    },
+                                },
+                            },
+                        },
+                        "Invalid Assignee Role": {
+                            "summary": "Only analysts and admins can be assigned.",
+                            "value": {
+                                "code": 422,
+                                "method": "PATCH",
+                                "path": f"/api/v1/alert/{ALERT_ID_EXAMPLE}",
+                                "timestamp": "2026-12-10T10:30:00Z",
+                                "details": {
+                                    "message": ResponseMessages.VALIDATION_ERROR.value,
+                                    "data": {
+                                        "errors": [
+                                            f"User with identifier '{ASSIGNEE_ID_EXAMPLE}' can't be assigned: only analysts and admins can be assigned to an alert."
+                                        ]
                                     },
                                 },
                             },

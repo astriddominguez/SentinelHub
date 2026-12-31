@@ -3,7 +3,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.json_schema import JsonValue
 
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
@@ -272,3 +272,70 @@ class GetAllResponse(BaseModel):
             },
         },
     )
+
+
+# Fixed, so the documentation doesn't change every time the app starts
+_EXAMPLE_ANALYST_ID = "3f1e018a-9ed6-494b-90af-d7590b6621e1"
+
+
+class UpdateRequest(BaseModel):
+    status: AlertStatus | None = Field(
+        default=None,
+        title="Alert Status (Optional)",
+        description=(
+            "The new status of the alert. Allowed flow: new → in_review → "
+            f"resolved | false_positive. Allowed values: {_ALERT_STATUS_VALUES}."
+        ),
+        examples=[AlertStatus.IN_REVIEW.value, AlertStatus.RESOLVED.value],
+        json_schema_extra={
+            "example": AlertStatus.IN_REVIEW.value,
+            "writeOnly": True,
+        },
+    )
+
+    assigned_to: UUID | None = Field(
+        default=None,
+        title="Assigned Analyst (Optional)",
+        description=(
+            "Identifier of the user who will handle the alert. Only analysts "
+            "and admins can be assigned."
+        ),
+        examples=[_EXAMPLE_ANALYST_ID],
+        json_schema_extra={
+            "example": _EXAMPLE_ANALYST_ID,
+            "writeOnly": True,
+        },
+    )
+
+    model_config = ConfigDict(
+        title="UpdateRequest",
+        extra="forbid",
+        validate_default=True,
+        validate_assignment=True,
+        validate_return=True,
+        json_schema_extra={
+            "description": "Request model for changing the status and/or the "
+            "assigned analyst of an alert.",
+            "example": {
+                "status": AlertStatus.IN_REVIEW.value,
+                "assigned_to": _EXAMPLE_ANALYST_ID,
+            },
+            "examples": [
+                {
+                    "status": AlertStatus.IN_REVIEW.value,
+                    "assigned_to": _EXAMPLE_ANALYST_ID,
+                },
+                {"status": AlertStatus.RESOLVED.value},
+                {"assigned_to": _EXAMPLE_ANALYST_ID},
+            ],
+        },
+    )
+
+    @model_validator(mode="after")
+    def validate_at_least_one_field(self) -> "UpdateRequest":
+        # An empty body would change nothing: reject it instead of answering 200
+        if self.status is None and self.assigned_to is None:
+            raise ValueError(
+                "At least one field must be provided: status or assigned_to."
+            )
+        return self

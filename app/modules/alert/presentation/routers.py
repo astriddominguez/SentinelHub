@@ -11,17 +11,22 @@ from app.modules.alert.application.mappers import (
     entity_get_mapper,
     get_all_entity_mapper,
 )
-from app.modules.alert.application.use_cases import AlertUseCases
-from app.modules.alert.presentation.dependencies import get_alert_use_cases
+from app.modules.alert.application.use_cases import AlertUseCases, UpdateAlert
+from app.modules.alert.presentation.dependencies import (
+    get_alert_use_cases,
+    get_update_alert,
+)
 from app.modules.alert.presentation.docs import (
     get_all_docs,
     get_docs,
     router_docs,
+    update_docs,
 )
 from app.modules.alert.presentation.schemas import (
     AlertFilterParams,
     GetAllResponse,
     GetResponse,
+    UpdateRequest,
 )
 from app.modules.authentication.domain.entities import Authentication
 from app.modules.shared.application.exceptions import (
@@ -85,4 +90,32 @@ async def get_by_id(
         logger.opt(exception=e).error(
             "An error occurred in the get alert by id endpoint."
         )
+        raise AlertException()
+
+
+# UPDATE
+@router.patch("/{id}/", **update_docs)
+@router.patch("/{id}", include_in_schema=False)
+async def update(
+    id: UUID,
+    request: UpdateRequest,
+    authentication: Annotated[Authentication, Depends(authenticate_user)],
+    use_case: Annotated[UpdateAlert, Depends(get_update_alert)],
+) -> GetResponse:
+    try:
+        response_domain = await use_case.update(
+            alert_id=id,
+            status=request.status,
+            assigned_to=request.assigned_to,
+            performed_by=authentication.user.id,
+        )
+        output = entity_get_mapper(response_domain)
+
+        return output
+    except StandardException:
+        raise
+    except DomainError as e:
+        raise DomainException(e)
+    except Exception as e:
+        logger.opt(exception=e).error("An error occurred in the update alert endpoint.")
         raise AlertException()
