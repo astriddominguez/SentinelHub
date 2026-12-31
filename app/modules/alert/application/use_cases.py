@@ -9,9 +9,15 @@ from app.modules.alert.application.exceptions import (
     AlertIdNotFoundException,
     AlertInvalidAssigneeRoleException,
     AlertInvalidDateRangeException,
+    AlertStateConflictException,
 )
 from app.modules.alert.application.interfaces import IAlertRepository
-from app.modules.alert.domain.entities import Alert, AlertList
+from app.modules.alert.domain.entities import (
+    Alert,
+    AlertList,
+    InvalidAlertAssignment,
+    InvalidAlertStatusTransition,
+)
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
 from app.modules.audit.application.interfaces import IAuditRepository
 from app.modules.audit.domain.entities import AuditLog
@@ -156,8 +162,6 @@ class UpdateAlert:
             if alert is None:
                 raise AlertIdNotFoundException(alert_id=str(alert_id))
 
-            # Whether the user exists and has a valid role needs the database,
-            # so it is checked here and not in Alert.assign.
             # The audit log entries are collected while the alert is changed, and
             # only saved at the end: if any change is not allowed, nothing is.
             audit_logs: list[AuditLog] = []
@@ -217,10 +221,16 @@ class UpdateAlert:
             return updated
 
         except StandardException:
+            await self.unit_of_work.rollback()
             raise
+        except (InvalidAlertStatusTransition, InvalidAlertAssignment) as e:
+            await self.unit_of_work.rollback()
+            raise AlertStateConflictException(e)
         except DomainError as e:
+            await self.unit_of_work.rollback()
             raise DomainException(e)
         except Exception as e:
+            await self.unit_of_work.rollback()
             logger.opt(exception=e).error(
                 "An unexpected error occurred during the update alert use case."
             )
