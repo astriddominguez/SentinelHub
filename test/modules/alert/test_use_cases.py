@@ -7,17 +7,25 @@ from uuid import UUID, uuid4
 import pytest
 
 from app.modules.alert.application.exceptions import (
+    AlertAssigneeNotFoundException,
     AlertException,
     AlertIdNotFoundException,
+    AlertInvalidAssigneeRoleException,
     AlertInvalidDateRangeException,
+    AlertStateConflictException,
 )
-from app.modules.alert.application.use_cases import AlertUseCases
+from app.modules.alert.application.use_cases import AlertUseCases, UpdateAlert
 from app.modules.alert.domain.entities import Alert, AlertList
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
+from app.modules.audit.domain.enums import AuditAction, AuditEntity
 from app.modules.shared.application.exceptions import DomainException
 from app.modules.shared.domain.entities import DomainErrors, Pagination
-from app.modules.shared.domain.enums import SortOrder
+from app.modules.shared.domain.enums import ResponseMessages, Role, SortOrder
+from app.modules.user.domain.entities import User
 from test.modules.alert.fakes import InMemoryAlertRepository
+from test.modules.audit.fakes import InMemoryAuditRepository
+from test.modules.shared.fakes import InMemoryUnitOfWork
+from test.modules.user.fakes import InMemoryUserRepository
 
 pytestmark = pytest.mark.anyio
 
@@ -385,3 +393,319 @@ async def test_memory_get_all_empty_repository(memory_use_cases):
 
     assert result.total == 0
     assert result.items == []
+
+
+# -------------------------
+# UpdateAlert
+# -------------------------
+
+
+@pytest.fixture
+def audit_repository() -> InMemoryAuditRepository:
+    return InMemoryAuditRepository()
+
+
+@pytest.fixture
+def user_repository() -> InMemoryUserRepository:
+    return InMemoryUserRepository()
+
+
+@pytest.fixture
+def unit_of_work() -> InMemoryUnitOfWork:
+    return InMemoryUnitOfWork()
+
+
+@pytest.fixture
+def update_alert(
+    memory_repository: InMemoryAlertRepository,
+    audit_repository: InMemoryAuditRepository,
+    user_repository: InMemoryUserRepository,
+    unit_of_work: InMemoryUnitOfWork,
+) -> UpdateAlert:
+    return UpdateAlert(
+        alert_repository=memory_repository,
+        audit_repository=audit_repository,
+        user_repository=user_repository,
+        unit_of_work=unit_of_work,
+    )
+
+
+async def test_update_changes_status(
+    memory_repository, update_alert, audit_repository, unit_of_work
+):
+    alert = await memory_repository.create(
+        Alert(rule="brute_force", severity=AlertSeverity.HIGH, subject="jdoe")
+    )
+    performed_by = uuid4()
+
+    updated = await update_alert.update(
+        alert.id, performed_by=performed_by, status=AlertStatus.IN_REVIEW
+    )
+
+    assert updated.id == alert.id
+    assert updated.status == AlertStatus.IN_REVIEW
+    # Saved, not only returned
+    assert (await memory_repository.get_by_id(alert.id)).status == AlertStatus.IN_REVIEW
+    # One audit log entry, with the value before and after
+    assert len(audit_repository.audit_logs) == 1
+    audit = audit_repository.audit_logs[0]
+    assert audit.user_id == performed_by
+    assert audit.action == AuditAction.ALERT_STATUS_CHANGED
+    assert audit.entity == AuditEntity.ALERT
+    assert audit.entity_id == str(alert.id)
+    assert audit.old_value == {"status": "new"}
+    assert audit.new_value == {"status": "in_review"}
+    # Everything saved together, once
+    assert unit_of_work.commits == 1
+    assert unit_of_work.rollbacks == 0
+
+
+async def test_update_assigns_analyst(
+    memory_repository, update_alert, audit_repository, user_repository, unit_of_work
+):
+    alert = await memory_repository.create(
+        Alert(rule="brute_force", severity=AlertSeverity.HIGH, subject="jdoe")
+    )
+
+    analyst = await user_repository.create(
+        User(email="jdoe@example.com", role=Role.ANALYST)
+    )
+    performed_by = uuid4()
+    updated = await update_alert.update(
+        alert.id, performed_by=performed_by, assigned_to=analyst.id
+    )
+
+    assert updated.id == alert.id
+    assert updated.assigned_to == analyst.id
+    # Saved, not only returned
+    assert (await memory_repository.get_by_id(alert.id)).assigned_to == analyst.id
+    # One audit log entry, with the value before and after
+    assert len(audit_repository.audit_logs) == 1
+    audit = audit_repository.audit_logs[0]
+    assert audit.user_id == performed_by
+    assert audit.action == AuditAction.ALERT_ASSIGNED
+    assert audit.entity == AuditEntity.ALERT
+    assert audit.entity_id == str(alert.id)
+    assert audit.old_value == {"assigned_to": None}
+    assert audit.new_value == {"assigned_to": str(analyst.id)}
+    # Everything saved together, once
+    assert unit_of_work.commits == 1
+    assert unit_of_work.rollbacks == 0
+
+
+async def test_update_unknown_alert_raises_not_found(
+    audit_repository, update_alert, unit_of_work
+):
+    fake_alert_id = uuid4()
+
+    with pytest.raises(AlertIdNotFoundException) as exc_info:
+        await update_alert.update(
+            fake_alert_id, performed_by=uuid4(), assigned_to=uuid4()
+        )
+
+    exception = exc_info.value
+
+    assert exception.status_code == HTTPStatus.NOT_FOUND
+    assert exception.message == ResponseMessages.RESOURCE_NOT_FOUND.value
+    assert exception.data == {
+        "errors": f"Alert with identifier '{fake_alert_id}' not found."
+    }
+
+    # Nothing is left half done: no commit, a rollback, no audit log
+    assert unit_of_work.commits == 0
+    assert unit_of_work.rollbacks == 1
+    assert audit_repository.audit_logs == []
+
+
+async def test_update_with_unknown_assignee_raises_422(
+    memory_repository, update_alert, audit_repository, unit_of_work
+):
+    alert = await memory_repository.create(
+        Alert(rule="brute_force", severity=AlertSeverity.HIGH, subject="jdoe")
+    )
+
+    fake_analyst_id = uuid4()
+    with pytest.raises(AlertAssigneeNotFoundException) as exc_info:
+        await update_alert.update(
+            alert.id, performed_by=uuid4(), assigned_to=fake_analyst_id
+        )
+
+    exception = exc_info.value
+
+    assert exception.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+    assert exception.message == ResponseMessages.VALIDATION_ERROR.value
+    assert exception.data == {
+        "errors": [f"User with identifier '{fake_analyst_id}' not found."]
+    }
+
+    # Nothing is left half done: no commit, a rollback, no audit log
+    assert unit_of_work.commits == 0
+    assert unit_of_work.rollbacks == 1
+    assert audit_repository.audit_logs == []
+    # The alert in the repository is not assigned
+    assert (await memory_repository.get_by_id(alert.id)).assigned_to is None
+
+
+async def test_update_with_viewer_assignee_raises_422(
+    memory_repository, update_alert, audit_repository, user_repository, unit_of_work
+):
+    alert = await memory_repository.create(
+        Alert(rule="brute_force", severity=AlertSeverity.HIGH, subject="jdoe")
+    )
+    viewer = await user_repository.create(
+        User(email="viewer@example.com", role=Role.VIEWER)
+    )
+
+    with pytest.raises(AlertInvalidAssigneeRoleException) as exc_info:
+        await update_alert.update(alert.id, performed_by=uuid4(), assigned_to=viewer.id)
+
+    assert exc_info.value.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+    assert unit_of_work.commits == 0
+    assert unit_of_work.rollbacks == 1
+    assert audit_repository.audit_logs == []
+    assert (await memory_repository.get_by_id(alert.id)).assigned_to is None
+
+
+async def test_update_assigns_admin(memory_repository, update_alert, user_repository):
+    # Decision: analysts and admins can be assigned, viewers can't
+    alert = await memory_repository.create(
+        Alert(rule="brute_force", severity=AlertSeverity.HIGH, subject="jdoe")
+    )
+    admin = await user_repository.create(
+        User(email="admin@example.com", role=Role.ADMIN)
+    )
+
+    updated = await update_alert.update(
+        alert.id, performed_by=uuid4(), assigned_to=admin.id
+    )
+
+    assert updated.assigned_to == admin.id
+
+
+async def test_update_status_and_analyst_together(
+    memory_repository, update_alert, audit_repository, user_repository, unit_of_work
+):
+    alert = await memory_repository.create(
+        Alert(rule="brute_force", severity=AlertSeverity.HIGH, subject="jdoe")
+    )
+    analyst = await user_repository.create(
+        User(email="ana@example.com", role=Role.ANALYST)
+    )
+
+    updated = await update_alert.update(
+        alert.id,
+        performed_by=uuid4(),
+        status=AlertStatus.IN_REVIEW,
+        assigned_to=analyst.id,
+    )
+
+    assert updated.status == AlertStatus.IN_REVIEW
+    assert updated.assigned_to == analyst.id
+    # One audit log entry per change, saved in the same commit
+    assert [audit.action for audit in audit_repository.audit_logs] == [
+        AuditAction.ALERT_ASSIGNED,
+        AuditAction.ALERT_STATUS_CHANGED,
+    ]
+    assert unit_of_work.commits == 1
+
+
+async def test_update_invalid_transition_raises_409(
+    memory_repository, update_alert, audit_repository, unit_of_work
+):
+    alert = await memory_repository.create(
+        Alert(
+            rule="brute_force",
+            severity=AlertSeverity.HIGH,
+            subject="jdoe",
+            status=AlertStatus.RESOLVED,
+        )
+    )
+
+    with pytest.raises(AlertStateConflictException) as exc_info:
+        await update_alert.update(
+            alert.id, performed_by=uuid4(), status=AlertStatus.NEW
+        )
+
+    exception = exc_info.value
+    assert exception.status_code == HTTPStatus.CONFLICT
+    assert exception.message == ResponseMessages.STATE_CONFLICT.value
+    assert exception.data == {
+        "errors": ["Alert status can't change from 'resolved' to 'new'."]
+    }
+    assert unit_of_work.commits == 0
+    assert unit_of_work.rollbacks == 1
+    assert audit_repository.audit_logs == []
+    assert (await memory_repository.get_by_id(alert.id)).status == AlertStatus.RESOLVED
+
+
+async def test_update_assigning_a_closed_alert_raises_409(
+    memory_repository, update_alert, audit_repository, user_repository, unit_of_work
+):
+    alert = await memory_repository.create(
+        Alert(
+            rule="brute_force",
+            severity=AlertSeverity.HIGH,
+            subject="jdoe",
+            status=AlertStatus.FALSE_POSITIVE,
+        )
+    )
+    analyst = await user_repository.create(
+        User(email="ana@example.com", role=Role.ANALYST)
+    )
+
+    with pytest.raises(AlertStateConflictException) as exc_info:
+        await update_alert.update(
+            alert.id, performed_by=uuid4(), assigned_to=analyst.id
+        )
+
+    assert exc_info.value.status_code == HTTPStatus.CONFLICT
+    assert unit_of_work.commits == 0
+    assert unit_of_work.rollbacks == 1
+    assert audit_repository.audit_logs == []
+
+
+async def test_update_valid_assignment_with_invalid_status_saves_nothing(
+    memory_repository, update_alert, audit_repository, user_repository, unit_of_work
+):
+    # The assignment is valid but the status change is not: nothing is saved,
+    # not even the part that was valid.
+    alert = await memory_repository.create(
+        Alert(rule="brute_force", severity=AlertSeverity.HIGH, subject="jdoe")
+    )
+    analyst = await user_repository.create(
+        User(email="ana@example.com", role=Role.ANALYST)
+    )
+
+    with pytest.raises(AlertStateConflictException):
+        await update_alert.update(
+            alert.id,
+            performed_by=uuid4(),
+            status=AlertStatus.RESOLVED,  # new → resolved is not allowed
+            assigned_to=analyst.id,
+        )
+
+    saved = await memory_repository.get_by_id(alert.id)
+    assert saved.assigned_to is None
+    assert saved.status == AlertStatus.NEW
+    assert audit_repository.audit_logs == []
+    assert unit_of_work.commits == 0
+    assert unit_of_work.rollbacks == 1
+
+
+async def test_update_rolls_back_when_the_audit_log_fails(
+    memory_repository, update_alert, audit_repository, unit_of_work
+):
+    # RETO: the change and its audit log entry are saved together. If saving
+    # the audit log fails, the use case must not commit the alert change.
+    alert = await memory_repository.create(
+        Alert(rule="brute_force", severity=AlertSeverity.HIGH, subject="jdoe")
+    )
+    audit_repository.create = AsyncMock(side_effect=RuntimeError("database down"))
+
+    with pytest.raises(AlertException):
+        await update_alert.update(
+            alert.id, performed_by=uuid4(), status=AlertStatus.IN_REVIEW
+        )
+
+    assert unit_of_work.commits == 0
+    assert unit_of_work.rollbacks == 1
