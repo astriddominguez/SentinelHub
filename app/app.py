@@ -17,6 +17,7 @@ from app.core.middleware import (
 from app.core.resources import lifespan
 from app.core.settings import settings
 from app.modules.alert.presentation.routers import router as alert_router
+from app.modules.audit.presentation.routers import router as audit_router
 from app.modules.authentication.presentation.routers import (
     router as authentication_router,
 )
@@ -69,6 +70,7 @@ app.add_middleware(DeviceIdMiddleware)
 # ROUTERS
 routers = [
     alert_router,
+    audit_router,
     authentication_router,
     health_router,
     key_router,

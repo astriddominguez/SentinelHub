@@ -14,3 +14,13 @@ class AuditException(StandardException):
                 "errors": "An unexpected error occurred while processing the request at the audit module."
             },
         )
+
+
+# FILTER EXCEPTIONS
+class AuditInvalidDateRangeException(StandardException):
+    def __init__(self) -> None:
+        super().__init__(
+            status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
+            message=ResponseMessages.VALIDATION_ERROR.value,
+            data={"errors": "Start date cannot be later than end date."},
+        )

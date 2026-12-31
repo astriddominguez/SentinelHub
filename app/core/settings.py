@@ -366,6 +366,9 @@ class Settings(BaseSettings):
             _path_rule("/api/v1/key/{id}/rotate", "PATCH"),
             _path_rule("/api/v1/key/{id}/", "DELETE"),
             _path_rule("/api/v1/key/{id}", "DELETE"),
+            # AUDIT (only admins can read the audit log)
+            _path_rule("/api/v1/audit/", "GET"),
+            _path_rule("/api/v1/audit", "GET"),
         )
 
     @computed_field  # type: ignore[prop-decorator]
