@@ -16,12 +16,21 @@ from app.core.security import (
     get_authentication_repository,
 )
 from app.modules.alert.application.exceptions import (
+    AlertAssigneeNotFoundException,
     AlertIdNotFoundException,
     AlertInvalidDateRangeException,
+    AlertStateConflictException,
 )
-from app.modules.alert.domain.entities import Alert, AlertList
+from app.modules.alert.domain.entities import (
+    Alert,
+    AlertList,
+    InvalidAlertStatusTransition,
+)
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
-from app.modules.alert.presentation.dependencies import get_alert_use_cases
+from app.modules.alert.presentation.dependencies import (
+    get_alert_use_cases,
+    get_update_alert,
+)
 from app.modules.authentication.domain.entities import (
     AccessToken,
     Authentication,
@@ -34,6 +43,8 @@ from app.modules.user.domain.entities import User
 URL = "/api/v1/alert/"
 ALERT_ID = UUID("4e4ede68-8444-4e82-8ed8-73889f43253b")
 ANALYST_ID = UUID("3f2504e0-4f89-11d3-9a0c-0305e82c3301")
+# The user who is logged in (the one who makes the changes)
+USER_ID = UUID("9b7c1e2a-5d3f-4a8b-9c6e-1f2a3b4c5d6e")
 TIMESTAMP = datetime(2026, 12, 9, 10, 30, 15, 123000, tzinfo=UTC)
 
 
@@ -47,7 +58,7 @@ def make_authentication(role: Role) -> Callable[[], Authentication]:
     # and checks both the role and the path rules in settings.
     def resolver() -> Authentication:
         return Authentication(
-            user=User(email=f"{role.value}@example.com", role=role),
+            user=User(id=USER_ID, email=f"{role.value}@example.com", role=role),
             refresh_token=RefreshToken(access_token=AccessToken(permission=role)),
         )
 
@@ -80,9 +91,15 @@ def use_cases() -> AsyncMock:
 
 
 @pytest.fixture
-def client(use_cases) -> Iterator[TestClient]:
+def update_alert() -> AsyncMock:
+    return AsyncMock()
+
+
+@pytest.fixture
+def client(use_cases, update_alert) -> Iterator[TestClient]:
     # No "with": the lifespan does not run, so no database is needed.
     app.dependency_overrides[get_alert_use_cases] = lambda: use_cases
+    app.dependency_overrides[get_update_alert] = lambda: update_alert
     app.dependency_overrides[_resolve_access_token_authentication] = (
         make_authentication(Role.VIEWER)
     )
@@ -233,6 +250,160 @@ def test_get_by_id_invalid_uuid_returns_422(client, use_cases):
 
     assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     use_cases.get_by_id.assert_not_awaited()
+
+
+# -------------------------
+# PATCH /{id}
+# -------------------------
+
+
+def test_update_returns_updated_alert(client, update_alert, alert):
+    app.dependency_overrides[_resolve_access_token_authentication] = (
+        make_authentication(Role.ANALYST)
+    )
+    update_alert.update.return_value = alert
+
+    response = client.patch(f"{URL}{ALERT_ID}/", json={"status": "in_review"})
+
+    assert response.status_code == HTTPStatus.OK
+    assert data(response)["id"] == str(ALERT_ID)
+    # The router passes the logged in user as the one who made the change
+    update_alert.update.assert_awaited_once_with(
+        alert_id=ALERT_ID,
+        status=AlertStatus.IN_REVIEW,
+        assigned_to=None,
+        performed_by=USER_ID,
+    )
+
+
+def as_role(role: Role) -> None:
+    app.dependency_overrides[_resolve_access_token_authentication] = (
+        make_authentication(role)
+    )
+
+
+@pytest.mark.parametrize("role", [Role.ANALYST, Role.ADMIN])
+def test_analysts_and_admins_can_update(client, update_alert, alert, role):
+    as_role(role)
+    update_alert.update.return_value = alert
+
+    response = client.patch(f"{URL}{ALERT_ID}/", json={"status": "in_review"})
+
+    assert response.status_code == HTTPStatus.OK
+
+
+def test_viewer_cannot_update(client, update_alert):
+    # RETO: a viewer can see alerts, but not change them. The client logs in as
+    # a viewer by default. Security stops the request before the use case.
+    response = client.patch(f"{URL}{ALERT_ID}/", json={"status": "in_review"})
+
+    assert response.status_code == HTTPStatus.FORBIDDEN
+    update_alert.update.assert_not_awaited()
+
+
+def test_update_without_cookies_returns_401(client, update_alert):
+    del app.dependency_overrides[_resolve_access_token_authentication]
+    app.dependency_overrides[get_authentication_repository] = lambda: AsyncMock()
+    app.dependency_overrides[get_authentication_cache] = lambda: AsyncMock()
+
+    response = client.patch(f"{URL}{ALERT_ID}/", json={"status": "in_review"})
+
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    update_alert.update.assert_not_awaited()
+
+
+def test_update_without_trailing_slash(client, update_alert, alert):
+    as_role(Role.ANALYST)
+    update_alert.update.return_value = alert
+
+    response = client.patch(f"{URL}{ALERT_ID}", json={"status": "in_review"})
+
+    assert response.status_code == HTTPStatus.OK
+
+
+def test_update_passes_the_assignee(client, update_alert, alert):
+    as_role(Role.ANALYST)
+    update_alert.update.return_value = alert
+
+    client.patch(f"{URL}{ALERT_ID}/", json={"assigned_to": str(ANALYST_ID)})
+
+    update_alert.update.assert_awaited_once_with(
+        alert_id=ALERT_ID,
+        status=None,
+        assigned_to=ANALYST_ID,
+        performed_by=USER_ID,
+    )
+
+
+def test_update_not_found_returns_404(client, update_alert):
+    as_role(Role.ANALYST)
+    update_alert.update.side_effect = AlertIdNotFoundException(str(ALERT_ID))
+
+    response = client.patch(f"{URL}{ALERT_ID}/", json={"status": "in_review"})
+
+    assert response.status_code == HTTPStatus.NOT_FOUND
+
+
+def test_update_invalid_transition_returns_409(client, update_alert):
+    # RETO: an invalid status change returns 409 with a clear message
+    as_role(Role.ANALYST)
+    update_alert.update.side_effect = AlertStateConflictException(
+        InvalidAlertStatusTransition(current=AlertStatus.RESOLVED, new=AlertStatus.NEW)
+    )
+
+    response = client.patch(f"{URL}{ALERT_ID}/", json={"status": "new"})
+
+    assert response.status_code == HTTPStatus.CONFLICT
+    assert data(response) == {
+        "errors": ["Alert status can't change from 'resolved' to 'new'."]
+    }
+
+
+def test_update_unknown_assignee_returns_422(client, update_alert):
+    as_role(Role.ANALYST)
+    update_alert.update.side_effect = AlertAssigneeNotFoundException(str(ANALYST_ID))
+
+    response = client.patch(f"{URL}{ALERT_ID}/", json={"assigned_to": str(ANALYST_ID)})
+
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},  # nothing to change
+        {"status": None, "assigned_to": None},  # nothing to change either
+        {"status": "closed"},  # not an alert status
+        {"assigned_to": "not-a-uuid"},
+        {"status": "in_review", "severity": "low"},  # extra fields are rejected
+    ],
+)
+def test_update_invalid_body_returns_422(client, update_alert, body):
+    # Pydantic rejects these before the use case is called
+    as_role(Role.ANALYST)
+
+    response = client.patch(f"{URL}{ALERT_ID}/", json=body)
+
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+    update_alert.update.assert_not_awaited()
+
+
+def test_update_invalid_uuid_returns_422(client, update_alert):
+    as_role(Role.ANALYST)
+
+    response = client.patch(f"{URL}not-a-uuid/", json={"status": "in_review"})
+
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+    update_alert.update.assert_not_awaited()
+
+
+def test_update_unexpected_error_returns_500(client, update_alert):
+    as_role(Role.ANALYST)
+    update_alert.update.side_effect = RuntimeError("connection lost")
+
+    response = client.patch(f"{URL}{ALERT_ID}/", json={"status": "in_review"})
+
+    assert response.status_code == HTTPStatus.INTERNAL_SERVER_ERROR
 
 
 # -------------------------
