@@ -18,9 +18,35 @@ Convenciones para ramas, commits y pull requests.
    ```bash
    make check
    ```
-4. Sube la rama y abre un pull request hacia `main`.
+4. Sube la rama y abre un pull request hacia `main`. **El título del PR sigue Conventional Commits** (por ejemplo `feat(incident): create incidents`): al fusionar con *squash*, ese título es el mensaje del commit que llega a `main`, y release-please lo usa para la versión y el `CHANGELOG.md`.
+5. Fusiona con **Squash and merge**: todo el PR queda en un solo commit. Con *merge commit*, release-please cuenta el commit original y también el de merge, y cada cambio sale repetido en el `CHANGELOG.md`.
+6. Limpia tu copia local:
+   ```bash
+   git switch main
+   git pull
+   git fetch --prune                      # Borra las referencias a ramas que ya no existen en GitHub
+   git branch -d feat/nombre-del-cambio   # Borra la rama local (-d solo si ya está fusionada)
+   ```
+   Con *squash*, Git no reconoce la rama como fusionada (sus commits no están en `main`, solo el commit nuevo) y `git branch -d` se niega: usa `git branch -D` cuando el PR ya esté fusionado.
+
+   Para que `fetch` y `pull` hagan el `--prune` solos: `git config --global fetch.prune true`.
 
 Los *hooks* de pre-commit (se instalan con `make install`) revisan el código antes de cada commit.
+
+## Configuración del repositorio en GitHub
+
+En **Settings → General → Pull Requests**:
+
+- ☐ **Allow merge commits**: desmarcado.
+- ✅ **Allow squash merging**, con *Default commit message* = **Default to pull request title**.
+- ☐ **Allow rebase merging**: desmarcado.
+- ✅ **Always suggest updating pull request branches**: el PR muestra un botón "Update branch" cuando `main` tiene cambios nuevos que la rama no tiene.
+- ☐ **Allow auto-merge**: desmarcado. Cada PR se fusiona a mano, después de revisarlo.
+- ✅ **Automatically delete head branches**: la rama se borra en GitHub al fusionar su PR.
+
+Estas casillas se guardan solas al marcarlas: la página no tiene botón de guardar.
+
+Los permisos de GitHub Actions que necesitan las releases están en [Versiones y releases](#versiones-y-releases).
 
 ## Nombres de rama
 
