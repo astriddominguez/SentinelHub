@@ -161,6 +161,7 @@ make check          # todo lo anterior, en el mismo orden que el CI
 |---|---|
 | [docs/arquitectura.md](docs/arquitectura.md) | Capas DDD, módulos, `app/core/`, recorrido de una petición, almacenamiento, seguridad y tests |
 | [docs/RETO.md](docs/RETO.md) | Enunciado del proyecto: objetivos, normas y fases |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Convenciones de ramas, commits, pull requests y dependencias |
 | [docs/TEMPLATE.md](docs/TEMPLATE.md) | Documentación de la plantilla original sobre la que se construyó el proyecto |
 | `/docs` (con la API arrancada) | Referencia de todos los endpoints, con ejemplos |
 
@@ -256,19 +257,9 @@ Los eventos se acumulan cada vez que ejecutas el script. Para empezar de cero, b
 docker exec -it sentinelhub-mongodb mongosh <MONGODB_DATABASE> -u <MONGODB_USERNAME> -p --authenticationDatabase <MONGODB_DATABASE> --eval 'db.events.deleteMany({})'
 ```
 
-### Gestionar dependencias
+### Ramas, commits y dependencias
 
-- Añadir una dependencia: `uv add <paquete>`
-- Añadir una dependencia solo de desarrollo (tests, linters): `uv add --dev <paquete>`
-- Eliminar una dependencia: `uv remove <paquete>`
-
-Haz commit de `pyproject.toml` **y** `uv.lock` juntos: el CI instala con `uv sync --locked` y falla si el lock no coincide con `pyproject.toml`.
-
-### Ramas y commits
-
-- Ramas por tipo de cambio: `feat/...`, `fix/...`, `docs/...`, `chore/...` (`make branch-help`).
-- Mensajes con [Conventional Commits](https://www.conventionalcommits.org/es/): `feat(events): ...`, `fix: ...`, `docs: ...` (`make commit-help`).
-- Los *hooks* de pre-commit (instalados con `make install`) revisan el código antes de cada commit.
+Las convenciones de ramas, los mensajes de commit (Conventional Commits) y cómo gestionar dependencias con uv están en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licencia
 
