@@ -9,6 +9,12 @@ from app.modules.shared.domain.entities import Pagination
 from app.modules.shared.domain.enums import SortOrder
 
 
+def _created_at(audit_log: AuditLog) -> datetime:
+    # create() always fills created_at: this only tells mypy it isn't None
+    assert audit_log.created_at is not None
+    return audit_log.created_at
+
+
 class InMemoryAuditRepository(IAuditRepository):
     """
     IAuditRepository kept in a list, for tests that don't need PostgreSQL.
@@ -46,12 +52,12 @@ class InMemoryAuditRepository(IAuditRepository):
             and (action is None or audit.action == action)
             and (entity is None or audit.entity == entity)
             and (entity_id is None or audit.entity_id == entity_id)
-            and (start_date is None or audit.created_at >= start_date)
-            and (end_date is None or audit.created_at <= end_date)
+            and (start_date is None or _created_at(audit) >= start_date)
+            and (end_date is None or _created_at(audit) <= end_date)
         ]
 
         matches.sort(
-            key=lambda audit: audit.created_at,
+            key=_created_at,
             reverse=pagination.sort_order == SortOrder.DESC,
         )
 

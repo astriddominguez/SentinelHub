@@ -116,7 +116,10 @@ def test_invalid_title(incident_data, title, expected):
 def test_description_max_length_is_accepted(incident_data):
     incident_data["description"] = "a" * DESCRIPTION_MAX_LENGTH
 
-    assert len(Incident(**incident_data).description) == DESCRIPTION_MAX_LENGTH
+    description = Incident(**incident_data).description
+
+    assert description is not None
+    assert len(description) == DESCRIPTION_MAX_LENGTH
 
 
 def test_description_too_long(incident_data):

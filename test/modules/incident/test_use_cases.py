@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from typing import Any
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
@@ -77,8 +78,14 @@ def create_incident(
     )
 
 
-async def make_alert(alert_repository, **overrides) -> Alert:
-    values = {"rule": "brute_force", "severity": AlertSeverity.HIGH, "subject": "jdoe"}
+async def make_alert(
+    alert_repository: InMemoryAlertRepository, **overrides: Any
+) -> Alert:
+    values: dict[str, Any] = {
+        "rule": "brute_force",
+        "severity": AlertSeverity.HIGH,
+        "subject": "jdoe",
+    }
     values.update(overrides)
     return await alert_repository.create(Alert(**values))
 

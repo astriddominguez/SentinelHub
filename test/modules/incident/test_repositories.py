@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -112,7 +112,12 @@ async def test_get_by_id_inactive_returns_none(repository, user_id, async_db_ses
 # -------------------------
 
 
-async def store(repository, user_id, minutes_ago: int, **overrides) -> Incident:
+async def store(
+    repository: PostgresIncidentRepository,
+    user_id: UUID,
+    minutes_ago: int,
+    **overrides: Any,
+) -> Incident:
     # Fixed created_at, so the order is stable
     created_at = datetime(2026, 12, 20, 12, 0, tzinfo=UTC) - timedelta(
         minutes=minutes_ago

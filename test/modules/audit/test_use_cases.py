@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
+from typing import Any
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
@@ -47,8 +48,8 @@ def memory_use_cases(memory_repository: InMemoryAuditRepository) -> AuditUseCase
     return AuditUseCases(repository=memory_repository)
 
 
-def make_audit_log(**overrides) -> AuditLog:
-    values = {
+def make_audit_log(**overrides: Any) -> AuditLog:
+    values: dict[str, Any] = {
         "user_id": uuid4(),
         "action": AuditAction.ALERT_STATUS_CHANGED,
         "entity": AuditEntity.ALERT,
