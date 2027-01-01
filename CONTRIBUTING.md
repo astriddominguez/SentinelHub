@@ -68,6 +68,57 @@ test(events): add repository tests
 refactor(settings): simplify configuration
 ```
 
+## Versiones y releases
+
+Las versiones se suben solas con [release-please](https://github.com/googleapis/release-please), a partir de los mensajes de commit. Por eso es importante usar bien Conventional Commits.
+
+| Commit que llega a `main` | La versión sube |
+|---|---|
+| `fix:` | *patch*: 0.1.0 → 0.1.1 |
+| `feat:` | *minor*: 0.1.0 → 0.2.0 |
+| `feat!:` o `BREAKING CHANGE:` en el cuerpo | *major*, pero mientras la versión sea 0.x sube la *minor* (`bump-minor-pre-major`) |
+| `docs:`, `test:`, `chore:`, `ci:`... | No sube la versión |
+
+Cómo funciona (`.github/workflows/release.yml`):
+
+1. Cada vez que se fusiona algo en `main`, release-please abre o actualiza un **PR de release**. Ese PR sube la versión en `pyproject.toml` y `uv.lock` y añade los cambios al `CHANGELOG.md`.
+2. Cuando se fusiona ese PR, release-please crea el tag (por ejemplo `v0.2.0`) y la release en GitHub.
+
+La configuración está en `release-please-config.json`, y la versión actual en `.release-please-manifest.json`. No edites la versión a mano.
+
+Qué hace cada opción de `release-please-config.json` (JSON no admite comentarios, por eso se explica aquí):
+
+| Opción | Qué hace |
+|---|---|
+| `bootstrap-sha` | Commit desde el que empieza a contar. Los commits anteriores (fases 1 a 3) no entran en el primer `CHANGELOG.md`. |
+| `release-type: python` | Sabe subir la versión en `pyproject.toml`. |
+| `package-name` | Nombre del proyecto, el mismo que en `pyproject.toml`. |
+| `bump-minor-pre-major` | Mientras la versión sea 0.x, un cambio incompatible sube la *minor* y no la *major*, para no saltar a 1.0.0 por accidente. |
+| `include-v-in-tag: true` | Los tags llevan "v": `v0.2.0`. Es el valor por defecto, pero se pone explícito. |
+| `include-component-in-tag: false` | Los tags no llevan el nombre del paquete (`sentinelhub-v0.2.0`). Esa opción es para monorepos con varios paquetes; aquí solo hay uno. |
+| `changelog-path` | Archivo donde se escriben los cambios de cada versión. |
+| `extra-files` (`uv.lock`) | Sube también la versión de `sentinelhub` en `uv.lock`. Si no, el CI fallaría con `uv sync --locked`, porque el lock no coincidiría con `pyproject.toml`. |
+
+Requisito en GitHub: **Settings → Actions → General → Workflow permissions** → marcar **"Allow GitHub Actions to create and approve pull requests"**.
+
+### Token propio (opcional)
+
+Por defecto el workflow usa el `GITHUB_TOKEN` que GitHub crea en cada ejecución, y con eso basta. Hace falta un token propio solo si se quiere que el CI se ejecute en el PR de release, o que el tag nuevo dispare otros workflows (por ejemplo, publicar una imagen Docker). GitHub no lanza workflows a partir de acciones hechas con `GITHUB_TOKEN`, para evitar bucles.
+
+Para crearlo (*fine-grained personal access token*):
+
+1. En GitHub: foto de perfil → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. **Expiration**: elige una fecha (por ejemplo, 90 días). Cuando caduque, las releases fallarán hasta que lo renueves.
+3. **Repository access**: **Only select repositories** → solo este repositorio.
+4. **Permissions** → *Repository permissions*:
+   - **Contents**: Read and write (tags y releases).
+   - **Pull requests**: Read and write (el PR de release).
+5. **Generate token** y cópialo: GitHub no lo vuelve a mostrar.
+6. En el repositorio: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, con nombre `RELEASE_PLEASE_TOKEN` y el token como valor.
+7. Descomenta la línea `token:` en `.github/workflows/release.yml`.
+
+El token queda ligado a tu cuenta: lo que haga release-please aparecerá como hecho por ti. Nunca lo pegues en el código ni en un commit, solo en el secret.
+
 ## Dependencias
 
 - Añadir una dependencia: `uv add <paquete>`

@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Crear o actualizar el PR de release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          # Without a token it uses GITHUB_TOKEN, which is enough to open the
+          # release PR, create the tag and publish the release. A token of our
+          # own is only needed so that the CI runs on the release PR, or so
+          # that the new tag starts other workflows (e.g. publish a Docker
+          # image): GitHub doesn't start workflows from GITHUB_TOKEN actions.
+          # How to create it: see "Versiones y releases" in CONTRIBUTING.md.
+          # token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
