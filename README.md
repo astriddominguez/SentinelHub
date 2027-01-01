@@ -27,10 +27,10 @@ Proyecto backend con Python, FastAPI, PostgreSQL, MongoDB y Redis, siguiendo **C
 | `events` | Registro y consulta de eventos de seguridad (MongoDB) | ✅ |
 | `notification` / `websocket` | Notificaciones y entrega en tiempo real | ✅ |
 | `health` | Estado del servicio y de las migraciones | ✅ |
-| `alert` | Alertas generadas a partir de los eventos | ⏳ |
-| `incident` | Incidentes que agrupan alertas | ⏳ |
-| `audit` | Registro de auditoría de los cambios | ⏳ |
-| `detection` | Reglas que detectan ataques y crean alertas | ⏳ |
+| `alert` | Alertas generadas a partir de los eventos: listar, filtrar, cambiar estado y asignar analista | ✅ |
+| `incident` | Incidentes que agrupan alertas: crear, listar y consultar | ✅ |
+| `audit` | Registro de auditoría de los cambios (consulta solo para admin) | ✅ |
+| `detection` | Reglas que detectan ataques y crean alertas | ✅ |
 
 El detalle de cada módulo está en [docs/arquitectura.md](docs/arquitectura.md#módulos) y los objetivos de cada fase en [docs/RETO.md](docs/RETO.md).
 

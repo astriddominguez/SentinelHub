@@ -127,23 +127,23 @@ Es la tarea central de la fase: aquí se juntan alert y audit.
 
 ---
 
-## 5. Limpieza (decisiones pendientes)
+## 5. Limpieza (decisiones pendientes) ✅
 
-- [ ] ¿Borrar `AlertUseCases.create` y sus 4 tests? No se usa: las alertas solo las crea `EvaluateEvent`. **Recomendado: borrar.**
-- [ ] ¿Borrar los archivos vacíos `detection/presentation/routers.py`, `docs.py` y `schemas.py`? **Recomendado: borrar.**
+- [x] ¿Borrar `AlertUseCases.create` y sus 4 tests? **Decisión: comentado, no borrado** (el método y sus 3 tests; el cuarto test ahora crea la alerta con el repositorio).
+- [x] ¿Borrar los archivos vacíos `detection/presentation/routers.py`, `docs.py` y `schemas.py`? **Decisión: se dejan.**
 
 ---
 
 ## 6. Cerrar la fase
 
-- [ ] Marcar las casillas de la Fase 3 en `docs/RETO.md`.
-- [ ] Repasar los criterios de aceptación del RETO uno a uno:
+- [x] Marcar las casillas de la Fase 3 en `docs/RETO.md`.
+- [x] Repasar los criterios de aceptación del RETO uno a uno (todos cubiertos por tests):
   - Un viewer puede ver alertas, pero no cambiarlas.
   - Una transición inválida da 409 con un mensaje claro.
   - Cada cambio de estado deja una entrada en `audit_log` con el valor anterior y el nuevo.
   - El cambio y su entrada de auditoría se guardan en la misma transacción, controlada por el caso de uso.
   - El flujo de estados se testea sin base de datos.
-- [ ] Pasar toda la suite de tests, `ruff check` y `ruff format`.
-- [ ] Actualizar el estado de los módulos en el `README.md` y en `docs/arquitectura.md` (audit e incident pasan a ✅).
+- [x] Pasar toda la suite de tests, `ruff check` y `ruff format`.
+- [x] Actualizar el estado de los módulos en el `README.md` y en `docs/arquitectura.md` (audit e incident pasan a ✅).
 - [ ] Abrir el PR de `feat/alerts-incidents-audit` → `main`.
 - [ ] Borrar este archivo.

@@ -354,13 +354,13 @@ Tipos de evento sugeridos (enum `EventType` en `event/domain/enums.py`): `login_
 
 ### Tareas
 
-- [ ] `GET /alerts` con filtros (estado, severidad, fechas, asignada a) y **paginación**.
-- [ ] `PATCH /alerts/{id}`: cambiar estado y asignar analista.
-- [ ] Validar el flujo de estados **en la entidad de dominio** (`Alert.change_status()`): `new → in_review → resolved | false_positive`. Una alerta resuelta no vuelve a `new`. Un cambio no válido lanza una excepción de dominio que `presentation` traduce a `409` o `422`.
-- [ ] Módulo `incident`: crear incidentes y agrupar alertas en ellos.
-- [ ] Módulo `audit`: cada cambio en alertas e incidentes se registra en `audit_log`.
-- [ ] La auditoría no se puede modificar ni borrar desde la API (la interfaz `IAuditRepository` solo tiene operaciones de inserción y lectura).
-- [ ] `GET /audit` solo para `admin`.
+- [X] `GET /alerts` con filtros (estado, severidad, fechas, asignada a) y **paginación**.
+- [X] `PATCH /alerts/{id}`: cambiar estado y asignar analista.
+- [X] Validar el flujo de estados **en la entidad de dominio** (`Alert.change_status()`): `new → in_review → resolved | false_positive`. Una alerta resuelta no vuelve a `new`. Un cambio no válido lanza una excepción de dominio que `presentation` traduce a `409` o `422`.
+- [X] Módulo `incident`: crear incidentes y agrupar alertas en ellos.
+- [X] Módulo `audit`: cada cambio en alertas e incidentes se registra en `audit_log`.
+- [X] La auditoría no se puede modificar ni borrar desde la API (la interfaz `IAuditRepository` solo tiene operaciones de inserción y lectura).
+- [X] `GET /audit` solo para `admin`.
 
 ### Criterios de aceptación
 

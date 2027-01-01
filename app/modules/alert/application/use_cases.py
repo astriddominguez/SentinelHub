@@ -37,26 +37,27 @@ class AlertUseCases:
     def __init__(self, repository: IAlertRepository) -> None:
         self.repository = repository
 
-    # CREATE
-    async def create(self, alert: Alert) -> Alert:
-        try:
-            logger.debug(f"Initializing create alert use case for alert {alert.id}.")
-
-            alert = await self.repository.create(alert)
-
-            logger.debug(
-                f"Create alert use case completed successfully for alert {alert.id}."
-            )
-            return alert
-        except StandardException:
-            raise
-        except DomainError as e:
-            raise DomainException(e)
-        except Exception as e:
-            logger.opt(exception=e).error(
-                "An unexpected error occurred during the create alert use case."
-            )
-            raise AlertException()
+    # CREATE (commented out, not deleted): not used, alerts are only created by
+    # EvaluateEvent in the detection module. Kept in case an endpoint needs it.
+    # async def create(self, alert: Alert) -> Alert:
+    #     try:
+    #         logger.debug(f"Initializing create alert use case for alert {alert.id}.")
+    #
+    #         alert = await self.repository.create(alert)
+    #
+    #         logger.debug(
+    #             f"Create alert use case completed successfully for alert {alert.id}."
+    #         )
+    #         return alert
+    #     except StandardException:
+    #         raise
+    #     except DomainError as e:
+    #         raise DomainException(e)
+    #     except Exception as e:
+    #         logger.opt(exception=e).error(
+    #             "An unexpected error occurred during the create alert use case."
+    #         )
+    #         raise AlertException()
 
     # READ
     async def get_by_id(self, alert_id: UUID) -> Alert:

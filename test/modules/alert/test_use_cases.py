@@ -18,8 +18,7 @@ from app.modules.alert.application.use_cases import AlertUseCases, UpdateAlert
 from app.modules.alert.domain.entities import Alert, AlertList
 from app.modules.alert.domain.enums import AlertSeverity, AlertStatus
 from app.modules.audit.domain.enums import AuditAction, AuditEntity
-from app.modules.shared.application.exceptions import DomainException
-from app.modules.shared.domain.entities import DomainErrors, Pagination
+from app.modules.shared.domain.entities import Pagination
 from app.modules.shared.domain.enums import ResponseMessages, Role, SortOrder
 from app.modules.user.domain.entities import User
 from test.modules.alert.fakes import InMemoryAlertRepository
@@ -79,32 +78,32 @@ def alert() -> Alert:
 # -------------------------
 
 
-async def test_create_returns_alert(use_cases, repository, alert):
-    repository.create.return_value = alert
-
-    result = await use_cases.create(alert)
-
-    repository.create.assert_awaited_once_with(alert)
-    assert result == alert
-
-
-async def test_create_unexpected_error_raises_alert_exception(
-    use_cases, repository, alert
-):
-    repository.create.side_effect = RuntimeError("connection lost")
-
-    with pytest.raises(AlertException):
-        await use_cases.create(alert)
-
-
-async def test_create_domain_error_raises_domain_exception(
-    use_cases, repository, alert
-):
-    repository.create.side_effect = DomainErrors(["Subject can't be empty."])
-
-    with pytest.raises(DomainException):
-        await use_cases.create(alert)
-
+# Commented out together with AlertUseCases.create, which is not used.
+# async def test_create_returns_alert(use_cases, repository, alert):
+#     repository.create.return_value = alert
+#
+#     result = await use_cases.create(alert)
+#
+#     repository.create.assert_awaited_once_with(alert)
+#     assert result == alert
+#
+#
+# async def test_create_unexpected_error_raises_alert_exception(
+#     use_cases, repository, alert
+# ):
+#     repository.create.side_effect = RuntimeError("connection lost")
+#
+#     with pytest.raises(AlertException):
+#         await use_cases.create(alert)
+#
+#
+# async def test_create_domain_error_raises_domain_exception(
+#     use_cases, repository, alert
+# ):
+#     repository.create.side_effect = DomainErrors(["Subject can't be empty."])
+#
+#     with pytest.raises(DomainException):
+#         await use_cases.create(alert)
 
 # -------------------------
 # get_by_id
@@ -232,8 +231,10 @@ def store(repository: InMemoryAlertRepository, hour: int, **fields: Any) -> Aler
     return alert
 
 
-async def test_memory_create_then_get_by_id_returns_the_alert(memory_use_cases, alert):
-    created = await memory_use_cases.create(alert)
+async def test_memory_get_by_id_returns_the_stored_alert(
+    memory_use_cases, memory_repository, alert
+):
+    created = await memory_repository.create(alert)
 
     result = await memory_use_cases.get_by_id(created.id)
 
