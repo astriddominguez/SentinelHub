@@ -103,7 +103,7 @@ Las versiones se suben solas con [release-please](https://github.com/googleapis/
 | `fix:` | *patch*: 0.1.0 → 0.1.1 |
 | `feat:` | *minor*: 0.1.0 → 0.2.0 |
 | `feat!:` o `BREAKING CHANGE:` en el cuerpo | *major*, pero mientras la versión sea 0.x sube la *minor* (`bump-minor-pre-major`) |
-| `docs:`, `test:`, `chore:`, `ci:`... | No sube la versión |
+| `docs:`, `test:`, `ci:`, `build:`, `refactor:`, `style:`, `chore:` | No sube la versión ni sale en el `CHANGELOG.md` (están ocultos con `changelog-sections`) |
 
 Cómo funciona (`.github/workflows/release.yml`):
 
@@ -123,6 +123,7 @@ Qué hace cada opción de `release-please-config.json` (JSON no admite comentari
 | `include-v-in-tag: true` | Los tags llevan "v": `v0.2.0`. Es el valor por defecto, pero se pone explícito. |
 | `include-component-in-tag: false` | Los tags no llevan el nombre del paquete (`sentinelhub-v0.2.0`). Esa opción es para monorepos con varios paquetes; aquí solo hay uno. |
 | `changelog-path` | Archivo donde se escriben los cambios de cada versión. |
+| `changelog-sections` | Qué tipos de commit salen en el `CHANGELOG.md` y con qué título. Los marcados `hidden: true` no salen **y no suben la versión**: release-please solo saca versión por los tipos visibles (`feat`, `fix`, `perf`, `revert`). Sin esta opción, `docs:` también subiría la versión. |
 | `extra-files` (`uv.lock`) | Sube también la versión de `sentinelhub` en `uv.lock`. Si no, el CI fallaría con `uv sync --locked`, porque el lock no coincidiría con `pyproject.toml`. |
 
 Requisito en GitHub: **Settings → Actions → General → Workflow permissions** → marcar **"Allow GitHub Actions to create and approve pull requests"**. Sin esta opción, release-please no puede abrir el PR de release.
