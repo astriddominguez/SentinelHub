@@ -1,6 +1,6 @@
 [project]
 name = "sentinelhub"
-version = "0.1.1"
+version = "0.1.2"
 description = "Security alert manager backend: receives security events, detects suspicious behaviour with rules and generates alerts for analysts. FastAPI, PostgreSQL, MongoDB and Redis, following Clean Architecture and DDD."
 readme = "README.md"
 requires-python = ">=3.12"
