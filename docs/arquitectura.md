@@ -115,9 +115,10 @@ La entrada HTTP: valida lo que llega, llama al caso de uso y da forma a la respu
 | `user` | Registro de usuarios y consulta del usuario actual (`/me`). | PostgreSQL | ✅ |
 | `key` | Gestión de API keys: crear, listar, consultar, editar, rotar y revocar. Solo administradores. | PostgreSQL + Redis | ✅ |
 | `events` | Registro y consulta de eventos de seguridad. | MongoDB | ✅ |
-| `alert` | Alertas generadas a partir de los eventos. | PostgreSQL | ⏳ Solo la tabla |
-| `incident` | Incidentes que agrupan alertas. | PostgreSQL | ⏳ Solo la tabla |
-| `audit` | Registro de auditoría de las acciones de los usuarios. | PostgreSQL | ⏳ Solo la tabla |
+| `alert` | Alertas generadas a partir de los eventos: listar con filtros y paginación, consultar, cambiar el estado (flujo validado en la entidad) y asignar analista. Cada cambio se audita en la misma transacción. | PostgreSQL | ✅ |
+| `detection` | Motor de reglas (fuerza bruta, acceso inusual, escalada de privilegios) que evalúa cada evento en segundo plano y crea alertas sin duplicados. No tiene endpoints. | Redis (contadores) + PostgreSQL | ✅ |
+| `incident` | Incidentes que agrupan alertas: crear (agrupando alertas, con auditoría y un solo commit), listar y consultar. Los viewers solo pueden leer. | PostgreSQL | ✅ |
+| `audit` | Registro de auditoría de los cambios en alertas e incidentes. Solo inserción y lectura; la consulta (`GET /audit`) es solo para admin. | PostgreSQL | ✅ |
 | `notification` | Notificaciones por usuario: listar y marcar como leídas. | PostgreSQL | ✅ |
 | `websocket` | Conexión en tiempo real para enviar notificaciones. | — (en memoria) | ✅ |
 | `health` | Estado del servicio, redirección a la documentación y versión de las migraciones. | PostgreSQL | ✅ |
@@ -354,7 +355,7 @@ En todos los casos la respuesta tiene el formato estándar, gracias a `exception
 
 | Almacén | Qué guarda | Por qué este almacén |
 |---|---|---|
-| PostgreSQL | Usuarios, sesiones y tokens, API keys, notificaciones y, en el futuro, alertas, incidentes y auditoría. | Datos relacionados entre sí (un usuario tiene sesiones, una alerta pertenece a un incidente), con estructura fija y que necesitan transacciones e integridad referencial. |
+| PostgreSQL | Usuarios, sesiones y tokens, API keys, notificaciones, alertas, incidentes y auditoría. | Datos relacionados entre sí (un usuario tiene sesiones, una alerta pertenece a un incidente), con estructura fija y que necesitan transacciones e integridad referencial. |
 | MongoDB | Eventos de seguridad. | Los eventos llegan en gran volumen, casi nunca se modifican y su campo `details` tiene una estructura distinta según el tipo de evento. Un documento JSON encaja mejor que una tabla con columnas fijas. |
 | Redis | Caché de sesiones y de API keys. | Se consultan en **cada** petición autenticada. Leerlas de memoria evita una consulta a PostgreSQL por petición. Si Redis se pierde, no se pierde nada: los datos están en PostgreSQL. |
 

@@ -21,7 +21,9 @@ from app.modules.notification.application.interfaces import INotificationReposit
 from app.modules.notification.infrastructure.repositories import (
     PostgresNotificationRepository,
 )
+from app.modules.shared.application.interfaces import IUnitOfWork
 from app.modules.shared.application.use_cases import SharedUseCases
+from app.modules.shared.infrastructure.repositories import SQLAlchemyUnitOfWork
 from app.modules.user.application.interfaces import IUserRepository
 from app.modules.user.infrastructure.repositories import PostgresUserRepository
 from app.modules.websocket.application.interfaces import IConnectionManagerService
@@ -78,3 +80,9 @@ def get_shared_use_cases(
         notification_repository=notification_repository,
         connection_manager=connection_manager,
     )
+
+
+def get_unit_of_work(
+    session: Annotated[AsyncSession, Depends(get_async_session)],
+) -> IUnitOfWork:
+    return SQLAlchemyUnitOfWork(session=session)
