@@ -99,7 +99,10 @@ Qué hace cada opción de `release-please-config.json` (JSON no admite comentari
 | `changelog-path` | Archivo donde se escriben los cambios de cada versión. |
 | `extra-files` (`uv.lock`) | Sube también la versión de `sentinelhub` en `uv.lock`. Si no, el CI fallaría con `uv sync --locked`, porque el lock no coincidiría con `pyproject.toml`. |
 
-Requisito en GitHub: **Settings → Actions → General → Workflow permissions** → marcar **"Allow GitHub Actions to create and approve pull requests"**.
+Requisito en GitHub: **Settings → Actions → General → Workflow permissions** → marcar **"Allow GitHub Actions to create and approve pull requests"**. Sin esta opción, release-please no puede abrir el PR de release.
+
+- En ese mismo apartado, deja seleccionado **"Read repository contents and packages permissions"**: `release.yml` ya pide permiso de escritura por su cuenta (`permissions:`), y así los demás workflows siguen siendo de solo lectura.
+- No la confundas con el apartado **"Actions permissions"**, más arriba en la misma página: ese decide qué acciones se pueden usar. Debe quedarse en **"Allow all actions and reusable workflows"**. Si se limita a las acciones de la cuenta, se bloquean `actions/checkout`, `astral-sh/setup-uv` y `release-please-action`, y fallan el CI y la release.
 
 ### Token propio (opcional)
 
